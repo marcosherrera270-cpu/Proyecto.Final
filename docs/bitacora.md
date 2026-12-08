@@ -221,3 +221,13 @@ devolvió `resolved` con `VALIDO: cumple el contrato`. Falta repetirlo con
 
 el workflow real de n8n y Gemini.
 
+\### Prueba con n8n sin workflow
+
+Con n8n encendido y sin workflow publicado, `preguntar.py` devuelve
+
+`ERROR: El Webhook devolvió HTTP 404`. Es lo esperado: el procesador y el
+
+script llegan a n8n, pero todavía no existe el webhook `/webhook/consultas`.
+
+Se repetirá la misma pregunta cuando el workflow esté publicado.
+
