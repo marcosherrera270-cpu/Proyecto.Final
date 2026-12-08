@@ -1,119 +1,215 @@
 import json
-import tempfile
-import unittest
+import sys
 from pathlib import Path
 
-from processor import validate_response, load_state, save_state
+from http_client import call_n8n, WebhookError
 
 
-def resolved(**cambios):
-    r = {"id": "x", "category": "institucion", "status": "resolved",
-         "answer": "Texto.", "reason": None, "sources": ["institucion"]}
-    r.update(cambios)
-    return r
+BASE_DIR = Path(__file__).resolve().parent
+
+CATEGORIES = {
+    "institucion",
+    "cursos",
+    "inscripciones",
+    "horarios",
+    "calendario",
+    "certificaciones",
+    "fuera_de_alcance",
+}
+
+VALID_SOURCES = {
+    "institucion",
+    "cursos",
+    "inscripciones",
+    "calendario",
+    "certificaciones",
+}
 
 
-def review(**cambios):
-    r = {"id": "x", "category": "fuera_de_alcance", "status": "needs_review",
-         "answer": None, "reason": "Motivo.", "sources": []}
-    r.update(cambios)
-    return r
+def load_config():
+    config_path = BASE_DIR / "config.json"
+
+    if not config_path.exists():
+        raise FileNotFoundError("No se encontró config.json")
+
+    with config_path.open("r", encoding="utf-8") as file:
+        config = json.load(file)
+
+    for key in ("webhook_url", "inbox_dir", "state_file"):
+        if not config.get(key):
+            raise ValueError(f"Falta la configuración: {key}")
+
+    return config
 
 
-class TestValidateResponse(unittest.TestCase):
-    def malo(self, resp):
-        with self.assertRaises(ValueError):
-            validate_response(resp, "x")
+def load_state(state_path):
+    if not state_path.exists():
+        return {}
 
-    def test_resolved_valido(self):
-        self.assertEqual(validate_response(resolved(), "x")["status"], "resolved")
+    try:
+        with state_path.open("r", encoding="utf-8") as file:
+            state = json.load(file)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"El archivo de estado está dañado: {state_path}"
+        ) from exc
 
-    def test_review_valido_sin_fuentes(self):
-        self.assertEqual(validate_response(review(), "x")["status"], "needs_review")
+    if not isinstance(state, dict):
+        raise ValueError("El archivo de estado debe contener un objeto JSON")
 
-    def test_review_valido_con_fuentes(self):
-        validate_response(review(sources=["cursos"]), "x")
-
-    def test_faltan_campos(self):
-        self.malo({"id": "x", "status": "resolved"})
-
-    def test_id_distinto(self):
-        self.malo(resolved(id="otro"))
-
-    def test_categoria_invalida(self):
-        self.malo(resolved(category="deportes"))
-
-    def test_status_invalido(self):
-        self.malo(resolved(status="error"))
-
-    def test_sources_no_es_lista(self):
-        self.malo(resolved(sources="institucion"))
-
-    def test_sources_duplicadas(self):
-        self.malo(resolved(sources=["institucion", "institucion"]))
-
-    def test_fuente_invalida(self):
-        self.malo(resolved(sources=["horarios"]))
-
-    def test_resolved_answer_vacio(self):
-        self.malo(resolved(answer="  "))
-
-    def test_resolved_answer_null(self):
-        self.malo(resolved(answer=None))
-
-    def test_resolved_con_reason(self):
-        self.malo(resolved(reason="no deberia"))
-
-    def test_resolved_sin_fuentes(self):
-        self.malo(resolved(sources=[]))
-
-    def test_review_con_answer(self):
-        self.malo(review(answer="no deberia"))
-
-    def test_review_sin_reason(self):
-        self.malo(review(reason=None))
-
-    def test_review_reason_vacio(self):
-        self.malo(review(reason="  "))
+    return state
 
 
-class TestState(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.path = Path(self.tmp.name) / "data" / "state.json"
+def save_state(state, state_path):
+    state_path.parent.mkdir(parents=True, exist_ok=True)
 
-    def tearDown(self):
-        self.tmp.cleanup()
+    temp_path = state_path.with_name(state_path.name + ".tmp")
 
-    def test_inexistente_devuelve_vacio(self):
-        self.assertEqual(load_state(self.path), {})
+    with temp_path.open("w", encoding="utf-8") as file:
+        json.dump(state, file, ensure_ascii=False, indent=2)
+        file.write("\n")
 
-    def test_guardar_y_cargar(self):
-        estado = {"a": {"id": "a", "status": "resolved"}}
-        save_state(estado, self.path)
-        self.assertEqual(load_state(self.path), estado)
+    temp_path.replace(state_path)
 
-    def test_no_deja_archivo_temporal(self):
-        save_state({"a": 1}, self.path)
-        self.assertFalse(self.path.with_name("state.json.tmp").exists())
 
-    def test_corrupto_da_error_y_no_se_modifica(self):
-        self.path.parent.mkdir(parents=True)
-        self.path.write_text("{roto", encoding="utf-8")
-        with self.assertRaises(ValueError):
-            load_state(self.path)
-        self.assertEqual(self.path.read_text(encoding="utf-8"), "{roto")
+def validate_response(result, expected_id):
+    required = {
+        "id",
+        "category",
+        "status",
+        "answer",
+        "reason",
+        "sources",
+    }
 
-    def test_json_que_no_es_objeto(self):
-        self.path.parent.mkdir(parents=True)
-        self.path.write_text(json.dumps([1, 2]), encoding="utf-8")
-        with self.assertRaises(ValueError):
-            load_state(self.path)
+    if not required.issubset(result.keys()):
+        raise ValueError("La respuesta no contiene todos los campos requeridos")
 
-    def test_acentos_se_conservan(self):
-        save_state({"a": {"answer": "Inscripción"}}, self.path)
-        self.assertIn("Inscripción", self.path.read_text(encoding="utf-8"))
+    if result["id"] != expected_id:
+        raise ValueError("El ID recibido no coincide con el ID enviado")
+
+    if result["category"] not in CATEGORIES:
+        raise ValueError("Categoría inválida")
+
+    if result["status"] not in {"resolved", "needs_review"}:
+        raise ValueError("Estado funcional inválido")
+
+    if not isinstance(result["sources"], list):
+        raise ValueError("El campo sources debe ser una lista")
+
+    if len(result["sources"]) != len(set(result["sources"])):
+        raise ValueError("El campo sources contiene duplicados")
+
+    if any(source not in VALID_SOURCES for source in result["sources"]):
+        raise ValueError("La respuesta contiene fuentes inválidas")
+
+    if result["status"] == "resolved":
+        if not isinstance(result["answer"], str) or not result["answer"].strip():
+            raise ValueError("Una respuesta resolved debe contener answer")
+
+        if result["reason"] is not None:
+            raise ValueError("Una respuesta resolved debe tener reason null")
+
+        if not result["sources"]:
+            raise ValueError("Una respuesta resolved debe citar al menos una fuente")
+
+    if result["status"] == "needs_review":
+        if result["answer"] is not None:
+            raise ValueError("Una respuesta needs_review debe tener answer null")
+
+        if not isinstance(result["reason"], str) or not result["reason"].strip():
+            raise ValueError("Una derivación debe explicar el motivo")
+
+    return result
+
+
+def process_queries():
+    config = load_config()
+
+    webhook_url = config["webhook_url"]
+    inbox_dir = BASE_DIR / config["inbox_dir"]
+    state_path = BASE_DIR / config["state_file"]
+
+    if not inbox_dir.is_dir():
+        raise FileNotFoundError(
+            f"No se encontró la carpeta de consultas: {inbox_dir}"
+        )
+
+    state = load_state(state_path)
+
+    files = sorted(inbox_dir.glob("*.txt"))
+
+    processed = 0
+    skipped = 0
+    errors = 0
+
+    print("\n===================================")
+    print(" SISTEMA DE GESTION DE CONSULTAS")
+    print("===================================\n")
+
+    for file_path in files:
+        query_id = file_path.stem
+
+        previous = state.get(query_id, {})
+
+        if previous.get("status") in {"resolved", "needs_review"}:
+            print(f"[OMITIDA] {query_id}: ya fue procesada")
+            skipped += 1
+            continue
+
+        print(f"[PROCESANDO] {query_id}")
+
+        try:
+            question = file_path.read_text(encoding="utf-8").strip()
+
+            if not question:
+                raise ValueError("El archivo de consulta está vacío")
+
+            payload = {
+                "id": query_id,
+                "question": question,
+            }
+
+            result = call_n8n(webhook_url, payload)
+
+            result = validate_response(result, query_id)
+
+            state[query_id] = result
+            save_state(state, state_path)
+
+            processed += 1
+
+            print(f"[OK] Estado: {result['status']}")
+            print(f"[OK] Categoría: {result['category']}")
+
+        except (WebhookError, ValueError, OSError) as exc:
+            state[query_id] = {
+                "id": query_id,
+                "status": "error",
+                "reason": str(exc),
+            }
+
+            save_state(state, state_path)
+
+            errors += 1
+            print(f"[ERROR] {query_id}: {exc}")
+
+        print()
+
+    print("===================================")
+    print(" RESUMEN DE EJECUCION")
+    print("===================================")
+    print(f"Consultas encontradas: {len(files)}")
+    print(f"Procesadas: {processed}")
+    print(f"Omitidas: {skipped}")
+    print(f"Errores: {errors}")
+    print(f"Archivo de estado: {state_path}")
+    print("===================================\n")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    try:
+        process_queries()
+    except Exception as exc:
+        print(f"\nERROR FATAL: {exc}")
+        sys.exit(1)
