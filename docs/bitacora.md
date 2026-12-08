@@ -211,3 +211,13 @@ del archivo.
 
 4\. Exportar `workflow.json` y actualizar el README.
 
+\### Prueba de una pregunta suelta
+
+Se creó `preguntar.py` para enviar una pregunta al webhook y validar la
+
+respuesta con `validate\_response`. Se probó contra el mock (puerto 5680) y
+
+devolvió `resolved` con `VALIDO: cumple el contrato`. Falta repetirlo con
+
+el workflow real de n8n y Gemini.
+
