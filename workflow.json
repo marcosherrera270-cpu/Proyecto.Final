@@ -1,0 +1,178 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "333b167e-c3ef-47b0-b55e-fc75121a21ce",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n    \"id\": \"consulta_001\",\n    \"question\": \"¿Cuáles son los requisitos de inscripción?\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "16cffc55-0cb1-42bb-964f-dc0c68f6a526",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        0
+      ],
+      "id": "f8cb66ca-ba52-4035-94d4-d564abb6030d",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "documentation ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        0
+      ],
+      "id": "2c49c69c-9a59-4902-8af8-e47c33811d7c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sos el asistente administrativo del Centro Horizonte.\n\nDocumentación institucional:\n{{ $json['documentation '] }}\n\nIdentificador:\n{{ $('Edit Fields').first().json.id }}\n\nConsulta:\n{{ $('Edit Fields').first().json.question }}\n\nRespondé exclusivamente utilizando la documentación institucional.\n\nDevolvé únicamente un objeto JSON con esta estructura:\n\n{\n    \"id\": \"identificador recibido\",\n    \"category\": \"categoria correspondiente\",\n    \"status\": \"estado correspondiente\",\n    \"answer\": null,\n    \"reason\": null,\n    \"sources\": []\n}\n\nReglas:\n\n- El id debe ser idéntico al identificador recibido.\n\n- Las categorías permitidas son:\n  institucion, cursos, inscripciones, horarios,\n  calendario, certificaciones, fuera_de_alcance.\n\n- Los estados permitidos son resolved y needs_review.\n\n- Si la documentación permite responder completamente:\n  status = resolved\n  answer = respuesta fundamentada\n  reason = null\n  sources = fuentes utilizadas (al menos una).\n\n- Si falta información, existe ambigüedad o se\n  requiere intervención humana:\n  status = needs_review\n  answer = null\n  reason = explicación de la derivación\n  sources = fuentes relevantes, si existen.\n\n- Las fuentes permitidas son:\n  institucion, cursos, inscripciones,\n  calendario, certificaciones.\n\n- No repitas fuentes.\n- No inventes información.\n- Si alguna parte de la consulta requiere revisión\n  humana, derivá la consulta completa.\n- No incluyas texto fuera del objeto JSON."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        0
+      ],
+      "id": "a7e60f0a-face-45c2-bf9e-b5b84246dc52",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "R7S32GkpjWKEWdJA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        896,
+        0
+      ],
+      "id": "b841e0c7-d21d-4865-bdaa-71c9a1a4a0d2",
+      "name": "Basic LLM Chain"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c7302f16-686e-4081-acd1-0a97bb831484",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c409fe06da1c320835c541e01a9c6f9848aa1300324bc13e1c4250ad9acdb0b"
+  },
+  "nodeGroups": [],
+  "id": "qMdpGXeSk65SXMmn",
+  "tags": []
+}
