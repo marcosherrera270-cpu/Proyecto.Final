@@ -1,6 +1,12 @@
+"""Servidor falso que imita al workflow, para probar el procesador sin n8n ni Gemini.
+
+Escucha en el puerto 5680. Según el id de la consulta, contesta bien o con un error a propósito.
+"""
+
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+# Cuántas veces llegó cada id (prueba_500 falla solo la primera vez).
 calls = {}
 
 def ok(i):
@@ -13,6 +19,7 @@ def review(i):
             "answer": None, "reason": "Fuera de alcance.", "sources": []}
 
 def respuesta(i, n):
+    """Elige qué contestar según el id: cada prueba_... simula un problema distinto."""
     if i == "prueba_500" and n == 1:
         return 500, None
     if i == "prueba_json_invalido":
