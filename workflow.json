@@ -1,31 +1,22 @@
 {
-  "name": "My workflow",
+  "name": "Centro Horizonte - consultas",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        -352,
-        0
-      ],
-      "id": "333b167e-c3ef-47b0-b55e-fc75121a21ce",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "{\n    \"id\": \"consulta_001\",\n    \"question\": \"¿Cuáles son los requisitos de inscripción?\"\n}",
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
         "options": {}
       },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
       "position": [
-        -144,
+        -140,
         0
       ],
-      "id": "16cffc55-0cb1-42bb-964f-dc0c68f6a526",
-      "name": "Edit Fields"
+      "id": "bdade4f2-cd5e-42cd-b370-c48426e215f6",
+      "name": "Webhook",
+      "webhookId": "9c03bc8b-1cf6-4ba9-8c89-a6733cf71800"
     },
     {
       "parameters": {
@@ -39,12 +30,12 @@
         0
       ],
       "id": "f8cb66ca-ba52-4035-94d4-d564abb6030d",
-      "name": "Read/Write Files from Disk"
+      "name": "Leer documentación"
     },
     {
       "parameters": {
         "operation": "text",
-        "destinationKey": "documentation ",
+        "destinationKey": "documentacion",
         "options": {}
       },
       "type": "n8n-nodes-base.extractFromFile",
@@ -54,7 +45,7 @@
         0
       ],
       "id": "2c49c69c-9a59-4902-8af8-e47c33811d7c",
-      "name": "Extract from File"
+      "name": "Extraer texto"
     },
     {
       "parameters": {
@@ -67,7 +58,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Sos el asistente administrativo del Centro Horizonte.\n\nDocumentación institucional:\n{{ $json['documentation '] }}\n\nIdentificador:\n{{ $('Edit Fields').first().json.id }}\n\nConsulta:\n{{ $('Edit Fields').first().json.question }}\n\nRespondé exclusivamente utilizando la documentación institucional.\n\nDevolvé únicamente un objeto JSON con esta estructura:\n\n{\n    \"id\": \"identificador recibido\",\n    \"category\": \"categoria correspondiente\",\n    \"status\": \"estado correspondiente\",\n    \"answer\": null,\n    \"reason\": null,\n    \"sources\": []\n}\n\nReglas:\n\n- El id debe ser idéntico al identificador recibido.\n\n- Las categorías permitidas son:\n  institucion, cursos, inscripciones, horarios,\n  calendario, certificaciones, fuera_de_alcance.\n\n- Los estados permitidos son resolved y needs_review.\n\n- Si la documentación permite responder completamente:\n  status = resolved\n  answer = respuesta fundamentada\n  reason = null\n  sources = fuentes utilizadas (al menos una).\n\n- Si falta información, existe ambigüedad o se\n  requiere intervención humana:\n  status = needs_review\n  answer = null\n  reason = explicación de la derivación\n  sources = fuentes relevantes, si existen.\n\n- Las fuentes permitidas son:\n  institucion, cursos, inscripciones,\n  calendario, certificaciones.\n\n- No repitas fuentes.\n- No inventes información.\n- Si alguna parte de la consulta requiere revisión\n  humana, derivá la consulta completa.\n- No incluyas texto fuera del objeto JSON."
+              "content": "=Sos el asistente administrativo del Centro Horizonte.\n\nDocumentación institucional:\n{{ $json.documentacion }}\n\nIdentificador:\n{{ $('Webhook').first().json.body.id }}\n\nConsulta:\n{{ $('Webhook').first().json.body.question }}\n\nRespondé exclusivamente utilizando la documentación institucional.\n\nDevolvé únicamente un objeto JSON con esta estructura:\n\n{\n    \"id\": \"identificador recibido\",\n    \"category\": \"categoria correspondiente\",\n    \"status\": \"estado correspondiente\",\n    \"answer\": null,\n    \"reason\": null,\n    \"sources\": []\n}\n\nReglas:\n\n- El id debe ser idéntico al identificador recibido.\n\n- Las categorías permitidas son:\n  institucion, cursos, inscripciones, horarios,\n  calendario, certificaciones, fuera_de_alcance.\n\n- Los estados permitidos son resolved y needs_review.\n\n- Si la documentación permite responder completamente:\n  status = resolved\n  answer = respuesta fundamentada\n  reason = null\n  sources = fuentes utilizadas (al menos una).\n\n- Si falta información, existe ambigüedad o se\n  requiere intervención humana:\n  status = needs_review\n  answer = null\n  reason = explicación de la derivación\n  sources = fuentes relevantes, si existen.\n\n- Las fuentes permitidas son:\n  institucion, cursos, inscripciones,\n  calendario, certificaciones.\n\n- No repitas fuentes.\n- No inventes información.\n- Si alguna parte de la consulta requiere revisión\n  humana, derivá la consulta completa.\n- No incluyas texto fuera del objeto JSON."
             }
           ]
         },
@@ -82,7 +73,7 @@
         0
       ],
       "id": "a7e60f0a-face-45c2-bf9e-b5b84246dc52",
-      "name": "Message a model",
+      "name": "Consultar a Gemini",
       "credentials": {
         "googlePalmApi": {
           "id": "R7S32GkpjWKEWdJA",
@@ -92,69 +83,82 @@
     },
     {
       "parameters": {
-        "batching": {}
+        "jsCode": "// Deja solo el objeto JSON de la respuesta de Gemini.\nconst salida = $input.first().json;\n\nfunction buscar(valor) {\n  if (typeof valor === 'string') {\n    const texto = valor.replace(/```json|```/g, '').trim();\n    if (texto.startsWith('{')) {\n      try { return buscar(JSON.parse(texto)); } catch (e) { return null; }\n    }\n    return null;\n  }\n  if (Array.isArray(valor)) {\n    for (const v of valor) { const r = buscar(v); if (r) return r; }\n    return null;\n  }\n  if (valor && typeof valor === 'object') {\n    if ('status' in valor && 'category' in valor) return valor;\n    for (const v of Object.values(valor)) { const r = buscar(v); if (r) return r; }\n  }\n  return null;\n}\n\nconst respuesta = buscar(salida);\nif (!respuesta) {\n  throw new Error('La salida de Gemini no contiene el JSON esperado');\n}\nreturn [{ json: respuesta }];\n"
       },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        896,
+        788,
         0
       ],
-      "id": "b841e0c7-d21d-4865-bdaa-71c9a1a4a0d2",
-      "name": "Basic LLM Chain"
+      "id": "5e71d41e-cae6-49b9-b7d5-f6d6e5b268ff",
+      "name": "Limpiar salida"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1048,
+        0
+      ],
+      "id": "45b2c693-3a85-4462-9d77-b8b15c58c7f2",
+      "name": "Responder"
     }
   ],
-  "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
+    "Webhook": {
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "Leer documentación",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "Leer documentación": {
       "main": [
         [
           {
-            "node": "Read/Write Files from Disk",
+            "node": "Extraer texto",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read/Write Files from Disk": {
+    "Extraer texto": {
       "main": [
         [
           {
-            "node": "Extract from File",
+            "node": "Consultar a Gemini",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract from File": {
+    "Consultar a Gemini": {
       "main": [
         [
           {
-            "node": "Message a model",
+            "node": "Limpiar salida",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Message a model": {
+    "Limpiar salida": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Responder",
             "type": "main",
             "index": 0
           }
