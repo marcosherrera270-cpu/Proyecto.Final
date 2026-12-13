@@ -1,7 +1,16 @@
+"""Pruebas automáticas del procesador: revisión de respuestas y guardado del estado.
+
+Se corren con: python -m unittest discover -s pruebas -v
+"""
+
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+# Los programas del proyecto están en la carpeta de arriba.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from processor import validate_response, load_state, save_state
 
@@ -62,19 +71,25 @@ class TestValidateResponse(unittest.TestCase):
         self.malo(resolved(answer=None))
 
     def test_resolved_con_reason(self):
-        self.malo(resolved(reason="no deberia"))
+        self.malo(resolved(reason="no debería"))
 
     def test_resolved_sin_fuentes(self):
         self.malo(resolved(sources=[]))
 
     def test_review_con_answer(self):
-        self.malo(review(answer="no deberia"))
+        self.malo(review(answer="no debería"))
 
     def test_review_sin_reason(self):
         self.malo(review(reason=None))
 
     def test_review_reason_vacio(self):
         self.malo(review(reason="  "))
+
+    def test_tipos_invalidos(self):
+        self.malo(resolved(category=["cursos"]))
+        self.malo(resolved(status={"a": 1}))
+        self.malo(resolved(sources=[["cursos"]]))
+        self.malo(resolved(id=5))
 
 
 class TestState(unittest.TestCase):

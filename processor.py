@@ -1,3 +1,9 @@
+"""Procesador de consultas del Centro Horizonte.
+
+Lee cada consulta de la carpeta de entrada, la manda a n8n, revisa que la
+respuesta cumpla el contrato y guarda el resultado en el archivo de estado.
+"""
+
 import json
 import sys
 from pathlib import Path
@@ -27,6 +33,7 @@ VALID_SOURCES = {
 
 
 def load_config():
+    """Lee config.json y controla que estén los tres datos que necesitamos."""
     config_path = BASE_DIR / "config.json"
 
     if not config_path.exists():
@@ -43,6 +50,7 @@ def load_config():
 
 
 def load_state(state_path):
+    """Lee el archivo de estado. Si no existe, empezamos de cero; si está dañado, frenamos sin tocarlo."""
     if not state_path.exists():
         return {}
 
@@ -61,6 +69,7 @@ def load_state(state_path):
 
 
 def save_state(state, state_path):
+    """Guarda el estado en un archivo temporal y después lo reemplaza, para no dejarlo a medias."""
     state_path.parent.mkdir(parents=True, exist_ok=True)
 
     temp_path = state_path.with_name(state_path.name + ".tmp")
@@ -73,6 +82,7 @@ def save_state(state, state_path):
 
 
 def validate_response(result, expected_id):
+    """Controla que la respuesta de n8n cumpla el contrato. Si algo no cumple, avisa con ValueError."""
     required = {
         "id",
         "category",
@@ -83,47 +93,54 @@ def validate_response(result, expected_id):
     }
 
     if not required.issubset(result.keys()):
-        raise ValueError("La respuesta no contiene todos los campos requeridos")
+        raise ValueError("A la respuesta le faltan campos del contrato")
+
+    for field in ("id", "category", "status"):
+        if not isinstance(result[field], str):
+            raise ValueError(f"El campo {field} debe ser texto")
+
+    if not isinstance(result["sources"], list) or not all(
+        isinstance(source, str) for source in result["sources"]
+    ):
+        raise ValueError("El campo sources debe ser una lista de textos")
 
     if result["id"] != expected_id:
-        raise ValueError("El ID recibido no coincide con el ID enviado")
+        raise ValueError("El id de la respuesta no coincide con el de la consulta")
 
     if result["category"] not in CATEGORIES:
-        raise ValueError("Categoría inválida")
+        raise ValueError("La categoría no es una de las permitidas")
 
     if result["status"] not in {"resolved", "needs_review"}:
-        raise ValueError("Estado funcional inválido")
-
-    if not isinstance(result["sources"], list):
-        raise ValueError("El campo sources debe ser una lista")
+        raise ValueError("El estado tiene que ser resolved o needs_review")
 
     if len(result["sources"]) != len(set(result["sources"])):
-        raise ValueError("El campo sources contiene duplicados")
+        raise ValueError("La lista de fuentes tiene repetidos")
 
     if any(source not in VALID_SOURCES for source in result["sources"]):
         raise ValueError("La respuesta contiene fuentes inválidas")
 
     if result["status"] == "resolved":
         if not isinstance(result["answer"], str) or not result["answer"].strip():
-            raise ValueError("Una respuesta resolved debe contener answer")
+            raise ValueError("Una respuesta resuelta tiene que traer el texto de la respuesta")
 
         if result["reason"] is not None:
-            raise ValueError("Una respuesta resolved debe tener reason null")
+            raise ValueError("Una respuesta resuelta no lleva motivo de derivación")
 
         if not result["sources"]:
-            raise ValueError("Una respuesta resolved debe citar al menos una fuente")
+            raise ValueError("Una respuesta resuelta tiene que citar al menos una fuente")
 
     if result["status"] == "needs_review":
         if result["answer"] is not None:
-            raise ValueError("Una respuesta needs_review debe tener answer null")
+            raise ValueError("Una consulta derivada no lleva respuesta")
 
         if not isinstance(result["reason"], str) or not result["reason"].strip():
-            raise ValueError("Una derivación debe explicar el motivo")
+            raise ValueError("Una consulta derivada tiene que explicar el motivo")
 
     return result
 
 
 def process_queries():
+    """Recorre la carpeta de entrada y procesa las consultas que no están terminadas."""
     config = load_config()
 
     webhook_url = config["webhook_url"]
@@ -144,16 +161,17 @@ def process_queries():
     errors = 0
 
     print("\n===================================")
-    print(" SISTEMA DE GESTION DE CONSULTAS")
+    print(" SISTEMA DE GESTIÓN DE CONSULTAS")
     print("===================================\n")
 
     for file_path in files:
+        # El nombre del archivo, sin la extensión, es el identificador de la consulta.
         query_id = file_path.stem
 
         previous = state.get(query_id, {})
 
         if previous.get("status") in {"resolved", "needs_review"}:
-            print(f"[OMITIDA] {query_id}: ya fue procesada")
+            print(f"[OMITIDA] {query_id}: ya estaba terminada")
             skipped += 1
             continue
 
@@ -183,6 +201,7 @@ def process_queries():
             print(f"[OK] Categoría: {result['category']}")
 
         except (WebhookError, ValueError, OSError) as exc:
+            # Falla técnica: la anotamos como error y se reintenta en la próxima ejecución.
             state[query_id] = {
                 "id": query_id,
                 "status": "error",
@@ -197,7 +216,7 @@ def process_queries():
         print()
 
     print("===================================")
-    print(" RESUMEN DE EJECUCION")
+    print(" RESUMEN DE LA EJECUCIÓN")
     print("===================================")
     print(f"Consultas encontradas: {len(files)}")
     print(f"Procesadas: {processed}")
