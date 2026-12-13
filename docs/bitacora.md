@@ -2,69 +2,102 @@
 
 ## Integrantes y acuerdos
 
-- Integrantes: Marcos Herrera, Enzo Bartolic, Felipe Rezende.
-- Responsabilidades iniciales:
-  - Marcos Herrera: procesador Python y pruebas.
-  - Enzo Bartolic: workflow de n8n.
-  - Felipe Rezende: [completar].
-- Revisión entre pares: [completar; por ejemplo, cada cambio lo revisa otra persona antes de subirlo a GitHub].
+**Integrantes:** Marcos Herrera, Enzo Bartolic y Felipe Rezende.
+
+**Quién hace qué:**
+
+- **Marcos:** el programa en Python.
+- **Enzo:** el workflow de n8n.
+- **Felipe:** el diseño de la solución y las pruebas con las consultas del Centro.
+
+**Cómo nos revisamos:** cada cambio entra por un PR, y otro integrante lo revisa antes del merge.
+
+**Acuerdos:**
+
+1. **Todos entendemos todo.** Para la defensa, cualquiera de los tres tiene que poder explicar el programa.
+2. **La bitácora se escribe en el momento.** La actualizamos cuando terminamos una parte del trabajo.
+3. **La IA se usa con control.** Evaluamos todo lo que nos da, y los pedidos más importantes quedan en `docs/prompts.md`.
+4. **Trabajo en ramas.** Cada uno trabaja en su rama, y otro integrante revisa el PR antes del merge.
+5. **Si cambia el diseño**, se actualiza `docs/diseno.md` y se anota en la bitácora.
+6. **Cada uno sube lo suyo** desde su propia cuenta, para dejar registro.
 
 ## Registro de trabajo
 
-### Sesión 1: preparación del entorno
+### Sesión 1 — 01/12/2026: entender el problema y diseñar la solución (Tarea 0)
 
-- Fecha y participantes: 01/12/2026. Enzo Bartolic, Felipe Rezende, Marcos Herrera. [Verificar la fecha.]
-- Propósito de la sesión: preparar y verificar el entorno de trabajo.
-- Cambios realizados y evidencia asociada:
-  - Se extrajo el starter y se levantó n8n con `docker compose up -d --wait`.
-  - Se accedió a n8n en http://localhost:5678 y se creó la cuenta local.
-  - Se subió el starter con la bitácora y el diseño inicial a `marcosherrera270-cpu/Proyecto.Final`.
-  - [Completar: estado de `docker compose ps` y resultado de la credencial de Gemini.]
-- Decisiones y motivos: se usa el Compose del starter sin modificarlo, tal como pide la consigna.
-- Dificultades y cómo se investigaron:
-  - `docker compose ps` devolvió "no configuration file provided: not found". La terminal estaba en `C:\Users\marco` y no en la carpeta con `compose.yaml`.
-  - El ZIP se extrajo con una carpeta dentro de otra (`utec_integrador_starter_v0.3.0\utec_integrador_starter`). Se localizó la carpeta correcta con `Get-ChildItem -Recurse -Filter compose.yaml` y se usó `cd`.
-  - El primer push fue rechazado porque el repositorio ya tenía contenido. Se resolvió con `git pull --no-rebase --allow-unrelated-histories`.
-- Uso de IA o ayuda externa y cómo se verificó: se usó Claude para orientarse con los pasos del entorno y diagnosticar el error de ruta. Los comandos se ejecutaron y se compararon con la salida real y con la guía de inicio.
-- Material generado que se corrigió o descartó y motivo: en esta sesión no se subió el `processor.py` inicial porque no coincidía con la especificación técnica.
-- Próximos pasos y responsables:
-  - Completar `docs/diseno.md`. Responsable: [completar].
-  - Clasificar a mano las 12 consultas de `inbox/`. Responsable: [completar].
+- **Quiénes:** Felipe, Marcos y Enzo.
+- **Para qué:** entender los requerimientos del sistema, decidir qué le toca a Python, qué a n8n y qué a Gemini, y repartir el trabajo del equipo.
+- **Qué hicimos:**
+  - Leímos la consigna, la especificación técnica, los criterios de evaluación, la documentación del Centro Horizonte y las 12 consultas de ejemplo.
+  - Armamos un primer borrador del diseño. Recorrido de una consulta: Python lee el archivo y se la manda a n8n; n8n lee la documentación y le pregunta a Gemini; Python revisa la respuesta y guarda el resultado.
+  - Definimos cómo tratar los cuatro casos que pide la tarea:
+    - si la documentación alcanza, se responde citando de dónde sale el dato;
+    - si la pregunta es ambigua o falta información, se deriva a una persona;
+    - si tiene varias preguntas y una no se puede contestar, se deriva toda;
+    - si algo falla técnicamente (n8n caído, respuesta rota), Python lo anota como error y lo reintenta en la próxima ejecución.
+  - Hicimos una primera lectura de las 12 consultas para ver cuáles se pueden responder y cuáles hay que derivar.
+  - Propusimos un reparto de roles y una lista de acuerdos del equipo.
+- **Decisiones y motivos:**
+  - Repartimos el trabajo por componente: Python, n8n, y diseño y pruebas. Nos pareció más eficiente y acorde a nuestra disponibilidad.
+  - Para las consultas con varias preguntas seguimos la especificación: si una parte no se puede contestar, se deriva toda. No intentamos dar respuestas parciales porque la especificación no lo pide.
+- **Problemas y cómo los investigamos:**
+  - La consulta sobre qué datos se necesitan para inscribirse quedó en duda. La documentación nombra la edad, el correo y "los datos del formulario", sin detallar cuáles. Queda para decidir en equipo antes de probar.
+  - Faltaba decidir qué hacer con un archivo de consulta vacío, y revisar cómo funciona `call_n8n` antes de programar el manejo de errores.
+- **Uso de IA y cómo lo comprobamos:** usamos Claude para analizar y comprender la consigna. Los pedidos principales quedan en `docs/prompts.md`. Lo que nos da la IA lo comprobamos con nuestro propio entendimiento de la consigna; la usamos sobre todo para sacarnos dudas, porque tiene a mano todo el texto.
+- **Lo que corregimos o descartamos:** nada en esta sesión.
+- **Próximos pasos:**
+  - Ratificar el reparto de roles y los acuerdos. Responsable: todo el equipo.
+  - Subir el borrador del diseño al repositorio como `docs/diseno.md`. Responsable: Felipe.
+  - Leer la tarea 1 para preparar el entorno antes de seguir. Responsable: todo el equipo.
 
-### Sesión 2: procesador Python y pruebas
+### Sesión 2 — 08/12/2026: entorno y programa en Python
 
-- Fecha y participantes: 08/12/2026. Marcos Herrera. [Agregar a quien haya participado.]
-- Propósito de la sesión: verificar el entorno, probar el procesador Python de forma aislada y subir el trabajo a GitHub.
-- Cambios realizados y evidencia asociada:
-  - Se verificó n8n 2.46.5 con `docker compose exec n8n n8n --version` y la base documental montada en `/files/knowledge/knowledge_base.md` (3020 bytes).
-  - Se ejecutó `processor.py` contra n8n sin workflow: las 12 consultas quedaron en `error` con HTTP 404, lo esperado porque todavía no hay workflow publicado.
-  - Se probó el procesador con un webhook falso (`mock_webhook.py`, puerto 5680) y 9 consultas de prueba.
-  - Se escribieron 23 pruebas unitarias (`test_processor.py`) sobre `validate_response`, `load_state` y `save_state`. Evidencia: `docs/evidencia_unittest.txt`.
-  - Se creó `preguntar.py` para enviar una pregunta suelta al webhook y validar la respuesta con `validate_response`. Contra el mock devolvió `resolved` con `VALIDO: cumple el contrato`. Contra n8n sin workflow devolvió `ERROR: El Webhook devolvió HTTP 404`.
-  - Se verificó el proyecto desde una copia limpia clonada de GitHub: 23 pruebas OK y arranque con 404.
-- Resultados (esperado vs. obtenido):
+- Marcos preparó el entorno (tarea 1): Python y Docker Compose funcionando, n8n 2.46.5 y la documentación del Centro disponible dentro del contenedor. Las versiones exactas quedan registradas en `docs/pruebas.md` al correr las pruebas.
+- Problemas de configuración y cómo los resolvimos:
+  - Docker no encontraba la configuración porque la terminal estaba en otra carpeta. Hay que ejecutar los comandos desde la carpeta donde está `compose.yaml`.
+  - El ZIP se descomprimió con una carpeta adentro de otra. Buscamos dónde estaba `compose.yaml` y trabajamos desde ahí.
+  - GitHub rechazó la primera subida porque el repositorio ya tenía un archivo. Unimos las dos historias y volvimos a subir.
+- Marcos escribió `processor.py` y lo probó con un servidor falso (`pruebas/mock_webhook.py`): las respuestas rotas quedan como `error` y las consultas terminadas no se repiten. Las 23 pruebas automáticas dieron OK (`pruebas/evidencia_unittest.txt`).
+- Uso de IA: Marcos usó Claude para el servidor falso y las pruebas. Todo se corrió antes de aceptarlo.
+- Próximos pasos: crear la credencial de Gemini y armar el workflow. Responsable: Enzo.
 
-| Prueba | Esperado | Obtenido |
-|---|---|---|
-| Consultas válidas resolved y needs_review | se guarda el estado | OK |
-| HTTP 500, JSON inválido, ID distinto, campos faltantes, fuente inválida, resolved sin fuente, archivo vacío | `error` con motivo | OK (7 casos) |
-| Segunda ejecución | omite resolved y needs_review | 14 omitidas |
-| Reintento de errores | `prueba_500` pasa a resolved | OK |
-| Estado corrupto | error visible, archivo sin sobrescribir | OK |
-| Pruebas unitarias | 23 OK | 23 OK |
-| Copia limpia desde GitHub | pruebas OK y arranque con 404 | OK |
+### Sesión 3 — 09/12/2026: primer workflow
 
+- Enzo configuró la credencial de Gemini en n8n y subió un primer workflow, que lee la documentación del Centro y le pregunta a Gemini, todavía con una pregunta fija (commit `34fbb8f`, PR #1).
+- Enzo subió `recursos/ia_responsable.md`.
+- Marcos reorganizó la bitácora (commit `7935307`).
+- Próximos pasos: cambiar la pregunta fija por un Webhook y publicar el workflow.
+
+### Sesión 4 — 10/12/2026: revisión del diseño
+
+- Felipe simplificó el diseño y revisó el programa y el workflow contra la consigna (rama `felipe-borradores`).
+- Problemas encontrados:
+  - Si Gemini devuelve un campo con un tipo equivocado, `processor.py` se cae en lugar de registrar un error.
+  - Al workflow le falta el Webhook y la respuesta al Webhook.
+  - Al prompt le faltan dos reglas de la consigna: "si no hay información, no afirmar que algo no existe" y "elegir la categoría principal". Las dejamos para después de la primera corrida, para usarlas como la mejora de la tarea 5.
+- Uso de IA: usamos Claude para revisar el diseño contra la consigna. Lo comprobamos leyendo la consigna y los archivos del inbox.
+- Lo que corregimos o descartamos:
+  - La IA numeró mal las consultas; lo corregimos comparando con los archivos del inbox.
+  - La IA afirmó que la consigna no exigía mandar la documentación completa; la tarea 3 dice que sí, y lo corregimos.
+  - La IA propuso una regla fija para la categoría principal; la descartamos. Dejamos que la elija Gemini y en las pruebas aceptamos cualquier categoría razonable.
+
+### Sesión 5 — 13/12/2026: cerrar el sistema
+
+- Marcos agregó a `processor.py` el control del tipo de cada campo, con su prueba (24 pruebas OK), le sumó comentarios al código y pasó sus archivos de prueba a la carpeta `pruebas/`.
+- Enzo cambió el disparador manual por un Webhook (`POST /webhook/consultas`), agregó un nodo que deja solo el JSON de Gemini (Limpiar salida) y otro que devuelve la respuesta (Responder), quitó el nodo Basic LLM Chain y puso los nodos en español. El prompt quedó igual, salvo que ahora toma el id y la pregunta del Webhook.
+- Felipe agregó los casos propios 013, 014 y 015, escribió los resultados esperados en `docs/pruebas.md` y sumó `pruebas/correr_pruebas.py` para correr las pruebas y anotar los resultados.
+- Entre los tres completamos el diseño, el README y la presentación.
 - Decisiones y motivos:
-  - Probar el procesador con un mock antes de tener el workflow, para aislar los fallos de Python de los de n8n y Gemini.
-  - Resolver el push rechazado con `git pull --rebase` y no con `--force`, para no perder los commits del remoto.
-- Dificultades y cómo se investigaron:
-  - Se pegaron bloques de código y salidas completas en PowerShell y se ejecutaron como comandos. Desde entonces solo se pegan los comandos, sin el prompt ni la salida.
-  - Un commit (`656368b`) dejó `processor.py` con el contenido de `test_processor.py` (3821 bytes en lugar de 6091). Se detectó al comparar tamaños en la copia limpia, se confirmó con `git diff` y se restauró desde `80a6a81` con `git checkout 80a6a81 -- processor.py`. Después se repitieron las 23 pruebas.
-  - `git log` falló porque `less` no está instalado. Se usa `git --no-pager`.
-- Uso de IA o ayuda externa y cómo se verificó: se usó Claude para generar el mock, las pruebas, `preguntar.py` y los comandos de verificación. Todo se ejecutó y se contrastó con los resultados esperados antes de aceptarlo. El diagnóstico del archivo reemplazado se confirmó con `git diff` y con el tamaño del archivo.
-- Material generado que se corrigió o descartó y motivo: la primera versión de `mock_webhook.py` se pegó cortada (error de sintaxis en la línea 33). Se reemplazó por una versión más compacta y se verificó con `py_compile`.
-- Próximos pasos y responsables:
-  - Crear la credencial de Gemini y construir el workflow de n8n. Responsable: [completar; Enzo Bartolic según el reparto inicial].
-  - Publicar el workflow y repetir la prueba de `preguntar.py`.
-  - Ejecutar los 12 casos públicos y 3 adicionales, con esperados definidos antes de correr.
-  - Exportar `workflow.json`, completar `docs/diseno.md` y actualizar el README.
+  - Cada corrida de pruebas usa su propio archivo de estado, para repetir pruebas sin borrar resultados.
+  - La mejora de la tarea 5 son las dos reglas que le faltan al prompt; la línea de base se corre sin ellas para poder comparar.
+  - La categoría principal la elige Gemini, y en las pruebas aceptamos cualquier categoría razonable.
+- Uso de IA: Claude nos propuso y escribió buena parte de estos cambios. `pruebas/correr_pruebas.py` fue idea y diseño suyo, para correr las pruebas y anotar los resultados sin copiarlos a mano. Lo revisamos entre los tres, corrimos las pruebas automáticas y probamos el script contra un servidor que imita al workflow. El workflow real lo probamos al importarlo, con `pruebas/preguntar.py`.
+- Lo que corregimos o descartamos: descartamos agregar un nodo para fijar el id, porque Python ya lo controla.
+- Próximos pasos: importar y publicar el workflow, y correr las pruebas.
+
+## Contribuciones
+
+- **Marcos:** entorno (tarea 1), `processor.py` y su validación, servidor falso, pruebas automáticas, `preguntar.py` y la primera bitácora.
+- **Enzo:** credencial de Gemini, el workflow (primera versión y versión final con Webhook), el prompt, `recursos/ia_responsable.md` y la integración del PR #1.
+- **Felipe:** análisis y diseño, revisión del procesador y del workflow, casos de prueba con sus resultados esperados y organización de las pruebas.
+- **Los tres:** README, presentación y demo.
