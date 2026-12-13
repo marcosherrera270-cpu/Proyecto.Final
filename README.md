@@ -1,44 +1,92 @@
-# Sistema inteligente de gestión de consultas — starter
+# Sistema de gestión de consultas — Centro Horizonte
 
-Este paquete prepara el entorno de trabajo del Centro Horizonte, una institución ficticia. El equipo construirá el procesador Python y el workflow de n8n que utiliza Gemini para responder consultas con evidencia o derivarlas a revisión humana.
+Proyecto integrador. **Equipo:** Marcos Herrera, Enzo Bartolic y Felipe Rezende.
 
-## Por dónde empezar
+## Qué hace
 
-1. Consulten la consigna oficial y las tareas del proyecto en la plataforma.
-2. Consulten los [criterios de evaluación](criterios_evaluacion.md).
-3. Comiencen con las tareas de la plataforma y registren las decisiones del equipo. En «Preparar y verificar el entorno», sigan la [guía de inicio](guia_de_inicio.md).
-4. Durante el diseño, la implementación y las pruebas, consulten la [especificación técnica](especificacion_tecnica.md).
+Lee consultas desde archivos de texto (`inbox/`) y decide si se pueden **responder con la documentación del Centro** (`knowledge/knowledge_base.md`) o si hay que **derivarlas a una persona**:
 
-La plataforma presenta el proyecto y sus tareas. La especificación define el intercambio de datos y los estados; la guía explica cómo preparar y comprobar las herramientas. Este README se actualizará para explicar cómo funciona y cómo se reproduce la solución del equipo.
+- **Python** (`processor.py`) lee cada consulta, la manda a n8n, revisa la respuesta y guarda el resultado en `data/state.json`.
+- **n8n** (`workflow.json`) lee la documentación completa y le pregunta a Gemini.
+- **Gemini** clasifica la consulta y responde o deriva.
 
-## Qué incluye el paquete
+Las consultas ya resueltas o derivadas no se vuelven a mandar. Las que quedan en error se reintentan en la próxima ejecución. Más detalle en [docs/diseno.md](docs/diseno.md).
 
-| Archivo o carpeta | Función |
-|---|---|
-| `compose.yaml` | Instancia local de n8n con versión fijada y volumen persistente |
-| `knowledge/knowledge_base.md` | Documentación sintética del Centro Horizonte |
-| `inbox/consulta_*.txt` | Doce consultas públicas de entrada |
-| `http_client.py` | Función `call_n8n` para el transporte HTTP |
-| `config.example.json` | Configuración local de ejemplo, sin claves |
-| `data/.gitkeep` | Carpeta para los archivos de ejecución locales |
-| `plantillas/` | Modelos vacíos de diseño, bitácora y pruebas |
-| `guia_de_inicio.md` | Preparación, verificaciones del entorno y diagnóstico |
-| `especificacion_tecnica.md` | Contrato JSON y política de estados requeridos para implementar y probar |
-| `criterios_evaluacion.md` | Rúbrica pública y evidencias evaluadas |
+## Requisitos
 
-El equipo desarrollará `processor.py` y `workflow.json` siguiendo la consigna de la plataforma y la especificación técnica.
+- Docker con Compose v2.
+- Python 3.11 o posterior.
+- Una clave gratuita de Gemini API ([Google AI Studio](https://aistudio.google.com/apikey)).
 
-Pueden usar las plantillas de `plantillas/` para crear los documentos de `docs/` al comenzar el primer hito. Si ya escribieron sus documentos, conserven ese trabajo. Las plantillas no son evidencias de trabajo hasta que el equipo las complete.
+## Puesta en marcha
 
-## Documentación de la solución del equipo
+1. Levantar n8n desde la carpeta del proyecto:
 
-Durante el proyecto, reemplacen esta sección con información concreta:
+   ```text
+   docker compose up -d --wait
+   ```
 
-- Nombre del equipo e integrantes.
-- Qué construyeron y cómo recorre el sistema una consulta.
-- Cómo configurar e importar el workflow, seleccionar la credencial y ejecutar el procesador desde una copia limpia. Pueden enlazar la guía común para la instalación.
-- Cómo reproducir las pruebas y dónde consultar sus evidencias.
-- Decisiones, resultados y limitaciones, con enlaces a `docs/diseno.md`, `docs/bitacora.md` y `docs/pruebas.md`.
-- Presentación y demostración en `presentacion/README.md`.
+2. Entrar a http://localhost:5678, crear la cuenta local y agregar una credencial de **Google Gemini** con la clave.
+3. Importar `workflow.json` (Import from File), elegir la credencial en el nodo de Gemini y **publicar** el workflow.
+4. Crear la configuración local, que no se sube al repositorio:
 
-Antes de entregar, el README debe describir su solución y contener comandos que hayan comprobado.
+   ```text
+   copy config.example.json config.json
+   ```
+
+   (En Linux o macOS: `cp config.example.json config.json`.)
+
+5. Probar una pregunta suelta:
+
+   ```text
+   python pruebas/preguntar.py "¿Cómo puedo contactar al área administrativa?"
+   ```
+
+   Tiene que terminar con `VÁLIDO: cumple el contrato`.
+
+## Ejecutar
+
+```text
+python processor.py
+```
+
+Procesa las consultas pendientes de `inbox/` y muestra un resumen. Si se corre de nuevo, omite las terminadas.
+
+Para detener n8n: `docker compose stop`. **No usar `docker compose down -v`**, porque borra la cuenta, la credencial y el workflow.
+
+## Pruebas
+
+Con n8n prendido y el workflow publicado:
+
+```text
+python pruebas/correr_pruebas.py base
+python pruebas/correr_pruebas.py mejora
+python pruebas/correr_pruebas.py tecnicas
+```
+
+- `base` corre las 12 consultas públicas y los 3 casos propios, repite la corrida para comprobar que no se reprocesan, y agrega la `consulta_013` aparte.
+- `mejora` se corre después de agregar al prompt las dos reglas que figuran en [docs/pruebas.md](docs/pruebas.md). Repite las consultas y compara con la línea de base.
+- `tecnicas` prueba la consulta vacía, una respuesta fuera de contrato (con el servidor falso `pruebas/mock_webhook.py`), un archivo de estado dañado, n8n inaccesible y la recuperación, y corre las pruebas automáticas.
+
+Si la mejora se conserva, exportar el workflow desde n8n (Download) y reemplazar `workflow.json`. Si se descarta, quitar las dos reglas del prompt y volver a publicar.
+
+Cada corrida usa su propio archivo de estado en `data/`, así no se pisa nada. Los resultados se anotan solos en [docs/pruebas.md](docs/pruebas.md) y en la bitácora.
+
+Las pruebas automáticas también se pueden correr solas, sin n8n: `python -m unittest discover -s pruebas -v`.
+
+Todo lo de pruebas está en la carpeta `pruebas/`: los programas, la evidencia de las pruebas automáticas y, en `pruebas/resultados/`, las respuestas completas de cada corrida.
+
+## Limitaciones
+
+- Gemini puede responder distinto ante la misma consulta.
+- La cuota gratuita de Gemini puede cortar una corrida. Esas consultas quedan en error y se reintentan.
+- Python valida el formato de la respuesta, pero no puede comprobar que lo que dice esté en la documentación. Eso lo revisamos en las pruebas.
+- Todos los datos son inventados. Con datos reales habría que proteger los datos personales de quien consulta.
+
+## Documentación
+
+- [Diseño](docs/diseno.md)
+- [Bitácora](docs/bitacora.md)
+- [Pruebas](docs/pruebas.md)
+- [Prompts usados con IA](docs/prompts.md)
+- [Presentación y demo](presentacion/README.md)
