@@ -1,26 +1,52 @@
-# Presentación — Sistema de gestión de consultas
+# Presentación y demo
 
 8 minutos de presentación y 2 de preguntas. Hablan los tres.
 
-Diapositivas: [presentacion.pdf](presentacion.pdf)
+Diapositivas: [presentacion.pdf](presentacion.pdf). En las notas de cada una dice quién habla.
 
 ## Guion
 
-| Tiempo | Quién | Qué se muestra |
+| Tiempo | Quién | Diapositivas | Qué se cuenta |
+|---|---|---|---|
+| 0:00–1:00 | Felipe | 1–2 | El problema: qué consultas se responden con la documentación y cuáles necesitan a una persona. |
+| 1:00–2:30 | Felipe | 3–5 | El recorrido de una consulta; cuándo se responde, se deriva o queda en error; las decisiones principales. |
+| 2:30–4:00 | Marcos | 6 | Python: cómo guarda el estado y cómo valida la respuesta. |
+| 4:00–5:30 | Enzo | 7 | n8n y el prompt, con el workflow abierto en pantalla. |
+| 5:30–7:00 | Marcos | 8 | La demo (abajo). |
+| 7:00–8:00 | Felipe | 9–10 | Resultados de las pruebas, la mejora y los límites. |
+| 8:00–10:00 | Los tres | 11 | Preguntas. |
+
+## Demo
+
+Se corre con el programa real, `processor.py`, sobre una carpeta aparte con dos consultas: la 006, que se responde, y la 012, que se deriva. Así no se toca el inbox ni `data/state.json`.
+
+### Antes de presentar
+
+Con n8n prendido y el workflow publicado, apuntar el programa a la carpeta de la demo y empezar de cero:
+
+```text
+copy presentacion\config_demo.json config.json
+del data\state_demo.json
+```
+
+Si `data\state_demo.json` no existe, `del` avisa y no pasa nada.
+
+### En la defensa
+
+| Paso | Comandos | Qué se ve |
 |---|---|---|
-| 0:00–1:00 | Felipe | **El problema:** el Centro recibe consultas y hay que distinguir cuáles se responden con su documentación y cuáles necesitan a una persona. |
-| 1:00–2:30 | Felipe | **El diseño:** el diagrama del recorrido, qué hace cada parte y la tabla de los cuatro casos (`docs/diseno.md`). |
-| 2:30–4:00 | Marcos | **Python:** cómo guarda el estado, cómo valida la respuesta y por qué un fallo es `error` y no una derivación. |
-| 4:00–5:30 | Enzo | **n8n y el prompt:** el workflow en pantalla y las reglas del prompt. |
-| 5:30–7:00 | Marcos | **Demo** (abajo). |
-| 7:00–8:00 | Felipe | **Pruebas:** qué funcionó, qué falló, la mejora antes y después, y las limitaciones (`docs/pruebas.md`). |
+| 1. Fallo técnico | `docker compose stop` y `python processor.py` | Las dos consultas quedan en `error`, con el motivo. |
+| 2. Recuperación | `docker compose up -d --wait` y `python processor.py` | Se reintentan: la 006 queda `resolved` con su fuente y la 012 `needs_review` con el motivo. |
+| 3. Persistencia | `python processor.py` | Las dos aparecen como omitidas. |
 
-## Demo (menos de dos minutos)
+Al final, abrir `data/state_demo.json`.
 
-**Antes de presentar:** n8n prendido y el workflow publicado. La demo usa la carpeta `presentacion/demo`, con la consulta 006 (se resuelve) y la 012 (se deriva), y su propio archivo de estado, así que no toca nada más.
+Si en la recuperación la 006 da error HTTP 500, correr `python processor.py` otra vez: eso mismo muestra el reintento.
 
-1. **Fallo técnico:** `docker compose stop` y después `python pruebas/correr_pruebas.py demo --reset`. Las dos consultas quedan en `error`, con el motivo.
-2. **Recuperación:** `docker compose up -d --wait` y después `python pruebas/correr_pruebas.py demo`. Se reintentan: la 006 queda `resolved` con su fuente y la 012 queda `needs_review` con el motivo.
-3. **Persistencia:** `python pruebas/correr_pruebas.py demo` otra vez. Las dos aparecen como omitidas.
+### Después
 
-Al final, mostrar `data/state_demo.json`.
+Volver a la configuración normal:
+
+```text
+copy config.example.json config.json
+```
