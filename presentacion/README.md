@@ -13,7 +13,8 @@ Diapositivas: [presentacion.pdf](presentacion.pdf). En las notas de cada una dic
 | 2:30–4:00 | Marcos | 6 | Python: cómo guarda el estado y cómo valida la respuesta. |
 | 4:00–5:30 | Enzo | 7 | n8n y el prompt, con el workflow abierto en pantalla. |
 | 5:30–7:00 | Marcos | 8 | La demo (abajo). |
-| 7:00–8:00 | Felipe | 9–10 | Resultados de las pruebas, la mejora y los límites. |
+| 7:00–7:30 | Enzo | 9 | Resultados de las pruebas. |
+| 7:30–8:00 | Felipe | 10 | La mejora y los límites. |
 | 8:00–10:00 | Los tres | 11 | Preguntas. |
 
 ## Demo
