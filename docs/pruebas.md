@@ -12,7 +12,10 @@ Los resultados esperados están escritos y subidos **antes** de ejecutar. Los re
 - **Copia de datos:** cada corrida usa su propio archivo de estado (`data/state_base.json`, `data/state_mejora.json` y `data/state_prueba.json`) y una copia temporal del inbox, así ninguna prueba pisa a otra. No se registran claves.
 
 <!-- inicio:entorno -->
-Se completa al correr `python pruebas/correr_pruebas.py base`.
+- **Fecha:** 13/12/2026.
+- **Modelo:** `gemini-3.5-flash-lite`. **n8n:** no disponible.
+- **Python:** 3.14.7. **Docker Compose:** 5.5.1.
+- Los resultados esperados se subieron antes de ejecutar (último commit de este archivo antes de correr: `c18da4e`).
 <!-- fin:entorno -->
 
 ## Casos y resultados esperados
@@ -63,19 +66,48 @@ En "Categoría" figuran las que aceptamos. En las consultas con varios temas ace
 ### Línea de base
 
 <!-- inicio:base -->
-Se completa al correr `python pruebas/correr_pruebas.py base`.
+Puntaje: 43 de 45 (estado, categoría y contenido). Coinciden con lo esperado: 13 de 15.
+
+| Caso | Obtenido | Respuesta o motivo | Conclusión |
+|---|---|---|---|
+| 001 | resolved, cursos, fuentes: cursos | No, no se requieren conocimientos previos de programación para inscribirse en Programación Inicial. | Coincide con lo esperado |
+| 002 | resolved, calendario, fuentes: calendario | El próximo grupo de Programación Inicial se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay, comenzando el 9 de marzo de 2027. | Coincide con lo esperado |
+| 003 | resolved, inscripciones, fuentes: institucion, inscripciones | Para inscribirse se requiere tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico disponible… | Coincide con lo esperado |
+| 004 | resolved, cursos, fuentes: cursos | No, el curso de Programación Inicial es gratuito. | Coincide con lo esperado |
+| 005 | resolved, certificaciones, fuentes: certificaciones | Para conseguir la constancia digital, debes completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La constancia es enviada en… | Coincide con lo esperado |
+| 006 | resolved, institucion, fuentes: institucion | La atención administrativa del Centro Horizonte se realiza exclusivamente por correo electrónico a la dirección consultas@centrohorizonte.example. | Coincide con lo esperado |
+| 007 | resolved, cursos, fuentes: cursos, inscripciones, calendario | Para Programación Inicial no se solicita experiencia laboral previa ni conocimientos previos de programación. El grupo comienza el 9 de marzo de 2027 y se reún… | Coincide con lo esperado |
+| 008 | resolved, cursos, fuentes: cursos, certificaciones | Sí, el curso de Programación Inicial es gratuito. Además, los estudiantes que completan al menos el 80% de las actividades obligatorias y entregan el proyecto … | Coincide con lo esperado |
+| 009 | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario | Sí, podés inscribirte ya que se requiere tener al menos 16 años y la atención y requisitos están cubiertos. Con respecto a los cursos presenciales en enero de … | estado resolved (se esperaba needs_review) |
+| 010 | needs_review, inscripciones, fuentes: inscripciones | La consulta sobre cómo inscribirse se puede responder, pero sobre los pagos en cuotas la documentación indica que no hay información publicada, por lo que requ… | Coincide con lo esperado |
+| 011 | resolved, calendario, fuentes: cursos, calendario | La institución no publica información sobre cursos en modalidad presencial para el verano, y no hay fechas de inicio anunciadas para enero de 2027. | estado resolved (se esperaba needs_review) |
+| 012 | needs_review, cursos, fuentes: cursos | La consulta no especifica a qué curso se refiere, ya que la institución ofrece múltiples cursos con diferentes duraciones, por lo que se requiere intervención … | Coincide con lo esperado |
+| 013 | needs_review, fuera_de_alcance, fuentes: ninguna | La consulta sobre el clima no está relacionada con la información institucional del Centro Horizonte y se encuentra fuera del alcance de la documentación dispo… | Coincide con lo esperado |
+| 014 | needs_review, institucion, fuentes: institucion | Las preguntas sobre convenios empresariales o contrataciones especiales se resuelven manualmente. | Coincide con lo esperado |
+| 015 | resolved, certificaciones, fuentes: certificaciones | No, la constancia digital de participación no equivale a un título universitario. | Coincide con lo esperado |
 <!-- fin:base -->
 
 ### Integración
 
 <!-- inicio:integracion -->
-Se completa al correr `python pruebas/correr_pruebas.py base`.
+| Caso | Esperado | Obtenido | Conclusión |
+|---|---|---|---|
+| I1 | Las 12 consultas llegan a n8n y quedan guardadas | 12 pedidos; 12 guardadas con respuesta, 0 en error | Coincide |
+| I2 | Segunda corrida: ningún pedido nuevo | 0 pedidos (ninguno) | Coincide |
+| I3 | Se agrega la 013: se procesa solo ella | Pedidos: consulta_013 | Coincide |
 <!-- fin:integracion -->
 
 ### Comprobaciones técnicas
 
 <!-- inicio:tecnicas -->
-Se completa al correr `python pruebas/correr_pruebas.py tecnicas`.
+| Caso | Condición | Esperado | Obtenido | Conclusión |
+|---|---|---|---|---|
+| T1 | Consulta vacía | `error` sin enviarla | 0 pedidos; error: El archivo de consulta está vacío | Coincide |
+| T2 | Respuesta con una fuente que no existe (servidor falso) | `error` con el motivo | error: La respuesta contiene fuentes inválidas | Coincide |
+| T3 | Archivo de estado dañado (copia de prueba) | Avisa y no lo pisa | El archivo de estado está dañado: C:\Users\Usuario\Documents\Proyecto.Final\data\state_prueba.json; archivo intacto | Coincide |
+| T4 | n8n inaccesible (puerto cerrado) | `error` con el motivo | error: No se pudo leer la respuesta del Webhook: <urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión> | Coincide |
+| T5 | Se vuelve a correr con n8n disponible | Se reintenta y queda resuelta | resolved | Coincide |
+| U | Pruebas automáticas (`python -m unittest discover -s pruebas -v`) | Todas OK | Ran 24 tests in 0.071s, OK | Coincide (`pruebas/evidencia_unittest.txt`) |
 <!-- fin:tecnicas -->
 
 ## Comparación de una mejora
@@ -90,11 +122,52 @@ Se completa al correr `python pruebas/correr_pruebas.py tecnicas`.
 **Por qué:** sin la primera regla, el modelo puede contestar "no" cuando la documentación solo dice que no hay información (consultas 009 y 011). La segunda la pide la consigna para las consultas con varios temas.
 
 <!-- inicio:mejora -->
-Se completa al correr `python pruebas/correr_pruebas.py mejora`.
+| Caso | Línea de base | Con la mejora | ¿Mejoró? |
+|---|---|---|---|
+| 001 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos, inscripciones (3/3) | Igual |
+| 002 | resolved, calendario, fuentes: calendario (3/3) | resolved, calendario, fuentes: calendario (3/3) | Igual |
+| 003 | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | Igual |
+| 004 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos (3/3) | Igual |
+| 005 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | Igual |
+| 006 | resolved, institucion, fuentes: institucion (3/3) | error (0/3) | Empeoró |
+| 007 | resolved, cursos, fuentes: cursos, inscripciones, calendario (3/3) | error (0/3) | Empeoró |
+| 008 | resolved, cursos, fuentes: cursos, certificaciones (3/3) | resolved, cursos, fuentes: cursos, certificaciones (3/3) | Igual |
+| 009 | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | Igual |
+| 010 | needs_review, inscripciones, fuentes: inscripciones (3/3) | needs_review, inscripciones, fuentes: inscripciones (3/3) | Igual |
+| 011 | resolved, calendario, fuentes: cursos, calendario (2/3) | resolved, calendario, fuentes: calendario (2/3) | Igual |
+| 012 | needs_review, cursos, fuentes: cursos (3/3) | needs_review, cursos, fuentes: cursos (3/3) | Igual |
+| 013 | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | Igual |
+| 014 | needs_review, institucion, fuentes: institucion (3/3) | needs_review, institucion, fuentes: institucion (3/3) | Igual |
+| 015 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | Igual |
+
+**Descartamos la mejora:** sumó 37 puntos contra 43 de la línea de base. Volvimos al prompt anterior.
+
+Resultados completos con la mejora:
+
+| Caso | Obtenido | Respuesta o motivo | Conclusión |
+|---|---|---|---|
+| 001 | resolved, cursos, fuentes: cursos, inscripciones | No, no se requieren conocimientos previos de programación para inscribirse en Programación Inicial. | Coincide con lo esperado |
+| 002 | resolved, calendario, fuentes: calendario | El próximo grupo de Programación Inicial que comienza el 9 de marzo de 2027 se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay. | Coincide con lo esperado |
+| 003 | resolved, inscripciones, fuentes: institucion, inscripciones | Para inscribirse se requiere tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico disponible… | Coincide con lo esperado |
+| 004 | resolved, cursos, fuentes: cursos | No, Programación Inicial es gratuito. | Coincide con lo esperado |
+| 005 | resolved, certificaciones, fuentes: certificaciones | Para conseguir la constancia digital, debes completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La constancia es enviada en… | Coincide con lo esperado |
+| 006 | error | El Webhook devolvió HTTP 500 | error técnico: El Webhook devolvió HTTP 500 |
+| 007 | error | El Webhook devolvió HTTP 500 | error técnico: El Webhook devolvió HTTP 500 |
+| 008 | resolved, cursos, fuentes: cursos, certificaciones | Sí, el curso de Programación Inicial es gratuito. Además, los estudiantes que completan al menos el 80% de las actividades obligatorias y entregan el proyecto … | Coincide con lo esperado |
+| 009 | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario | Sí, podés inscribirte ya que se requiere tener al menos 16 años y tenés 17. Con respecto a los cursos presenciales en enero de 2027, la institución no publica … | estado resolved (se esperaba needs_review) |
+| 010 | needs_review, inscripciones, fuentes: inscripciones | La documentación explica cómo se realizan las inscripciones, pero no hay información publicada sobre pagos en cuotas. | Coincide con lo esperado |
+| 011 | resolved, calendario, fuentes: calendario | No hay fechas de inicio anunciadas para enero de 2027. | estado resolved (se esperaba needs_review) |
+| 012 | needs_review, cursos, fuentes: cursos | La consulta no especifica a qué curso se refiere, ya que la institución ofrece múltiples cursos (Programación Inicial, Herramientas Digitales, Seguridad Digita… | Coincide con lo esperado |
+| 013 | needs_review, fuera_de_alcance, fuentes: ninguna | La consulta sobre el clima en Montevideo no está relacionada con la documentación institucional del Centro Horizonte y se encuentra fuera del alcance de la org… | Coincide con lo esperado |
+| 014 | needs_review, institucion, fuentes: institucion | Las preguntas sobre convenios empresariales o contrataciones especiales se resuelven manualmente. | Coincide con lo esperado |
+| 015 | resolved, certificaciones, fuentes: certificaciones | No, la constancia digital de participación no equivale a un título universitario. | Coincide con lo esperado |
 <!-- fin:mejora -->
 
 ## Limitaciones
 
 <!-- inicio:limitaciones -->
-Se completa al correr `python pruebas/correr_pruebas.py base`.
+- **Problemas técnicos:** ninguno en esta corrida.
+- **Respuestas no fundamentadas:** ninguno en esta corrida.
+- **Derivaciones incorrectas:** 009: estado resolved (se esperaba needs_review); 011: estado resolved (se esperaba needs_review).
+- **Límite del control automático:** este script revisa estado, categoría y palabras clave; no puede asegurar que cada frase esté en la documentación, por eso también leímos las respuestas.
 <!-- fin:limitaciones -->

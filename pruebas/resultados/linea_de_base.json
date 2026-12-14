@@ -1,0 +1,158 @@
+{
+  "consulta_001": {
+    "id": "consulta_001",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "No, no se requieren conocimientos previos de programación para inscribirse en Programación Inicial.",
+    "reason": null,
+    "sources": [
+      "cursos"
+    ]
+  },
+  "consulta_002": {
+    "id": "consulta_002",
+    "category": "calendario",
+    "status": "resolved",
+    "answer": "El próximo grupo de Programación Inicial se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay, comenzando el 9 de marzo de 2027.",
+    "reason": null,
+    "sources": [
+      "calendario"
+    ]
+  },
+  "consulta_003": {
+    "id": "consulta_003",
+    "category": "inscripciones",
+    "status": "resolved",
+    "answer": "Para inscribirse se requiere tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico disponible durante el período anunciado en el calendario.",
+    "reason": null,
+    "sources": [
+      "institucion",
+      "inscripciones"
+    ]
+  },
+  "consulta_004": {
+    "id": "consulta_004",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "No, el curso de Programación Inicial es gratuito.",
+    "reason": null,
+    "sources": [
+      "cursos"
+    ]
+  },
+  "consulta_005": {
+    "id": "consulta_005",
+    "category": "certificaciones",
+    "status": "resolved",
+    "answer": "Para conseguir la constancia digital, debes completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La constancia es enviada en formato PDF dentro de las dos semanas siguientes a la finalización del curso.",
+    "reason": null,
+    "sources": [
+      "certificaciones"
+    ]
+  },
+  "consulta_006": {
+    "id": "consulta_006",
+    "category": "institucion",
+    "status": "resolved",
+    "answer": "La atención administrativa del Centro Horizonte se realiza exclusivamente por correo electrónico a la dirección consultas@centrohorizonte.example.",
+    "reason": null,
+    "sources": [
+      "institucion"
+    ]
+  },
+  "consulta_007": {
+    "id": "consulta_007",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "Para Programación Inicial no se solicita experiencia laboral previa ni conocimientos previos de programación. El grupo comienza el 9 de marzo de 2027 y se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "inscripciones",
+      "calendario"
+    ]
+  },
+  "consulta_008": {
+    "id": "consulta_008",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "Sí, el curso de Programación Inicial es gratuito. Además, los estudiantes que completan al menos el 80% de las actividades obligatorias y entregan el proyecto final reciben una constancia digital de participación en formato PDF.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "certificaciones"
+    ]
+  },
+  "consulta_009": {
+    "id": "consulta_009",
+    "category": "inscripciones",
+    "status": "resolved",
+    "answer": "Sí, podés inscribirte ya que se requiere tener al menos 16 años y la atención y requisitos están cubiertos. Con respecto a los cursos presenciales en enero de 2027, la institución no publica información sobre cursos en modalidad presencial para el verano y no hay fechas de inicio anunciadas para enero de 2027.",
+    "reason": null,
+    "sources": [
+      "institucion",
+      "cursos",
+      "inscripciones",
+      "calendario"
+    ]
+  },
+  "consulta_010": {
+    "id": "consulta_010",
+    "category": "inscripciones",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "La consulta sobre cómo inscribirse se puede responder, pero sobre los pagos en cuotas la documentación indica que no hay información publicada, por lo que requiere derivación para atención humana.",
+    "sources": [
+      "inscripciones"
+    ]
+  },
+  "consulta_011": {
+    "id": "consulta_011",
+    "category": "calendario",
+    "status": "resolved",
+    "answer": "La institución no publica información sobre cursos en modalidad presencial para el verano, y no hay fechas de inicio anunciadas para enero de 2027.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "calendario"
+    ]
+  },
+  "consulta_012": {
+    "id": "consulta_012",
+    "category": "cursos",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "La consulta no especifica a qué curso se refiere, ya que la institución ofrece múltiples cursos con diferentes duraciones, por lo que se requiere intervención humana o mayor información.",
+    "sources": [
+      "cursos"
+    ]
+  },
+  "consulta_013": {
+    "id": "consulta_013",
+    "category": "fuera_de_alcance",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "La consulta sobre el clima no está relacionada con la información institucional del Centro Horizonte y se encuentra fuera del alcance de la documentación disponible.",
+    "sources": []
+  },
+  "consulta_014": {
+    "id": "consulta_014",
+    "category": "institucion",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "Las preguntas sobre convenios empresariales o contrataciones especiales se resuelven manualmente.",
+    "sources": [
+      "institucion"
+    ]
+  },
+  "consulta_015": {
+    "id": "consulta_015",
+    "category": "certificaciones",
+    "status": "resolved",
+    "answer": "No, la constancia digital de participación no equivale a un título universitario.",
+    "reason": null,
+    "sources": [
+      "certificaciones"
+    ]
+  }
+}

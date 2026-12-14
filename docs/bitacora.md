@@ -95,6 +95,46 @@
 - Lo que corregimos o descartamos: descartamos agregar un nodo para fijar el id, porque Python ya lo controla.
 - Próximos pasos: importar y publicar el workflow, y correr las pruebas.
 
+### Sesión 6 — 13/12/2026: línea de base
+
+- ebprospectsuy-netizen corrió las 12 consultas públicas y los 3 casos propios contra el workflow publicado (`python pruebas/correr_pruebas.py base`).
+- Coinciden con lo esperado 12 de 15. No coinciden: 007, 009, 011.
+- Segunda corrida con el mismo inbox: 0 pedidos nuevos. La consulta 013 agregada después: se procesó sola.
+- Detalle en `docs/pruebas.md` y respuestas completas en `pruebas/resultados/linea_de_base.json`.
+- Próximos pasos: agregar al prompt las dos reglas que faltan y repetir la corrida.
+
+### Sesión 7 — 13/12/2026: mejora del prompt
+
+- Se agregaron al prompt las dos reglas que faltaban y ebprospectsuy-netizen repitió las 15 consultas (`python pruebas/correr_pruebas.py mejora`).
+- Puntaje: 42 en la línea de base y 43 con la mejora.
+- Conservamos la mejora: sumó 43 puntos contra 42 de la línea de base.
+- Detalle en `docs/pruebas.md`.
+
+### Sesión 8 — 13/12/2026: comprobaciones técnicas
+
+- ebprospectsuy-netizen corrió las comprobaciones técnicas (`python pruebas/correr_pruebas.py tecnicas`): consulta vacía, contrato incumplido, estado dañado, n8n inaccesible y recuperación, y las pruebas automáticas.
+- Coinciden con lo esperado 6 de 6. Detalle en `docs/pruebas.md`.
+
+### Sesión 9 — 13/12/2026: línea de base
+
+- ebprospectsuy-netizen corrió las 12 consultas públicas y los 3 casos propios contra el workflow publicado (`python pruebas/correr_pruebas.py base`).
+- Coinciden con lo esperado 13 de 15. No coinciden: 009, 011.
+- Segunda corrida con el mismo inbox: 0 pedidos nuevos. La consulta 013 agregada después: se procesó sola.
+- Detalle en `docs/pruebas.md` y respuestas completas en `pruebas/resultados/linea_de_base.json`.
+- Próximos pasos: agregar al prompt las dos reglas que faltan y repetir la corrida.
+
+### Sesión 10 — 13/12/2026: mejora del prompt
+
+- Se agregaron al prompt las dos reglas que faltaban y ebprospectsuy-netizen repitió las 15 consultas (`python pruebas/correr_pruebas.py mejora`).
+- Puntaje: 43 en la línea de base y 37 con la mejora.
+- Descartamos la mejora: sumó 37 puntos contra 43 de la línea de base. Volvimos al prompt anterior.
+- Detalle en `docs/pruebas.md`.
+
+### Sesión 11 — 13/12/2026: comprobaciones técnicas
+
+- ebprospectsuy-netizen corrió las comprobaciones técnicas (`python pruebas/correr_pruebas.py tecnicas`): consulta vacía, contrato incumplido, estado dañado, n8n inaccesible y recuperación, y las pruebas automáticas.
+- Coinciden con lo esperado 6 de 6. Detalle en `docs/pruebas.md`.
+
 ## Contribuciones
 
 - **Marcos:** entorno (tarea 1), `processor.py` y su validación, servidor falso, pruebas automáticas, `preguntar.py` y la primera bitácora.

@@ -11,10 +11,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -140,
+        0,
         0
       ],
-      "id": "bdade4f2-cd5e-42cd-b370-c48426e215f6",
+      "id": "f3820350-dfe6-442e-bf45-270c37baf056",
       "name": "Webhook",
       "webhookId": "9c03bc8b-1cf6-4ba9-8c89-a6733cf71800"
     },
@@ -26,10 +26,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        80,
+        224,
         0
       ],
-      "id": "f8cb66ca-ba52-4035-94d4-d564abb6030d",
+      "id": "819aa089-4185-466b-8566-0d288be60938",
       "name": "Leer documentación"
     },
     {
@@ -41,10 +41,10 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        304,
+        448,
         0
       ],
-      "id": "2c49c69c-9a59-4902-8af8-e47c33811d7c",
+      "id": "0c39d1fb-2503-4fc0-9284-0bdb7db108fc",
       "name": "Extraer texto"
     },
     {
@@ -58,7 +58,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Sos el asistente administrativo del Centro Horizonte.\n\nDocumentación institucional:\n{{ $json.documentacion }}\n\nIdentificador:\n{{ $('Webhook').first().json.body.id }}\n\nConsulta:\n{{ $('Webhook').first().json.body.question }}\n\nRespondé exclusivamente utilizando la documentación institucional.\n\nDevolvé únicamente un objeto JSON con esta estructura:\n\n{\n    \"id\": \"identificador recibido\",\n    \"category\": \"categoria correspondiente\",\n    \"status\": \"estado correspondiente\",\n    \"answer\": null,\n    \"reason\": null,\n    \"sources\": []\n}\n\nReglas:\n\n- El id debe ser idéntico al identificador recibido.\n\n- Las categorías permitidas son:\n  institucion, cursos, inscripciones, horarios,\n  calendario, certificaciones, fuera_de_alcance.\n\n- Los estados permitidos son resolved y needs_review.\n\n- Si la documentación permite responder completamente:\n  status = resolved\n  answer = respuesta fundamentada\n  reason = null\n  sources = fuentes utilizadas (al menos una).\n\n- Si falta información, existe ambigüedad o se\n  requiere intervención humana:\n  status = needs_review\n  answer = null\n  reason = explicación de la derivación\n  sources = fuentes relevantes, si existen.\n\n- Las fuentes permitidas son:\n  institucion, cursos, inscripciones,\n  calendario, certificaciones.\n\n- No repitas fuentes.\n- No inventes información.\n- Si alguna parte de la consulta requiere revisión\n  humana, derivá la consulta completa.\n- No incluyas texto fuera del objeto JSON."
+              "content": "=Sos el asistente administrativo del Centro Horizonte.\n\nDocumentación institucional:\n{{ $json.documentacion }}\n\nIdentificador:\n{{ $('Webhook').first().json.body.id }}\n\nConsulta:\n{{ $('Webhook').first().json.body.question }}\n\nRespondé exclusivamente utilizando la documentación institucional.\n\nDevolvé únicamente un objeto JSON con esta estructura:\n\n{\n    \"id\": \"identificador recibido\",\n    \"category\": \"categoria correspondiente\",\n    \"status\": \"estado correspondiente\",\n    \"answer\": null,\n    \"reason\": null,\n    \"sources\": []\n}\n\nReglas:\n\n- El id debe ser idéntico al identificador recibido.\n\n- Las categorías permitidas son:\n  institucion, cursos, inscripciones, horarios,\n  calendario, certificaciones, fuera_de_alcance.\n\n- Los estados permitidos son resolved y needs_review.\n\n- Si la documentación permite responder completamente:\n  status = resolved\n  answer = respuesta fundamentada\n  reason = null\n  sources = fuentes utilizadas (al menos una).\n\n- Si falta información, existe ambigüedad o se\n  requiere intervención humana:\n  status = needs_review\n  answer = null\n  reason = explicación de la derivación\n  sources = fuentes relevantes, si existen.\n\n- Las fuentes permitidas son:\n  institucion, cursos, inscripciones,\n  calendario, certificaciones.\n\n- No repitas fuentes.\n- No inventes información.\n- Si alguna parte de la consulta requiere revisión\n  humana, derivá la consulta completa.\n- No incluyas texto fuera del objeto JSON.\n- Si la documentación no menciona algo, no afirmes que no existe ni que no va a estar disponible: derivá la consulta.\n- Si la consulta tiene varios temas, elegí como category el tema principal."
             }
           ]
         },
@@ -69,10 +69,10 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        528,
+        672,
         0
       ],
-      "id": "a7e60f0a-face-45c2-bf9e-b5b84246dc52",
+      "id": "94d17a9c-c57a-4942-b447-250b5b75a8f8",
       "name": "Consultar a Gemini",
       "credentials": {
         "googlePalmApi": {
@@ -88,27 +88,27 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        788,
+        928,
         0
       ],
-      "id": "5e71d41e-cae6-49b9-b7d5-f6d6e5b268ff",
+      "id": "1733724c-704e-4ba7-99de-e8e98ba8c694",
       "name": "Limpiar salida"
     },
     {
       "parameters": {
-        "respondWith": "firstIncomingItem",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1048,
+        1200,
         0
       ],
-      "id": "45b2c693-3a85-4462-9d77-b8b15c58c7f2",
+      "id": "eddecfea-0387-4434-a6e9-3ba7110fcec2",
       "name": "Responder"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -166,17 +166,16 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c7302f16-686e-4081-acd1-0a97bb831484",
+  "versionId": "affb50ad-2394-47e2-8ef6-b0bb6eb7ecc5",
   "meta": {
-    "templateCredsSetupCompleted": true,
     "instanceId": "0c409fe06da1c320835c541e01a9c6f9848aa1300324bc13e1c4250ad9acdb0b"
   },
   "nodeGroups": [],
-  "id": "qMdpGXeSk65SXMmn",
+  "id": "WcJGO1OpQCCn3Emy",
   "tags": []
 }
