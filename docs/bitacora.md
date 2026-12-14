@@ -95,49 +95,33 @@
 - Lo que corregimos o descartamos: descartamos agregar un nodo para fijar el id, porque Python ya lo controla.
 - Próximos pasos: importar y publicar el workflow, y correr las pruebas.
 
-### Sesión 6 — 13/12/2026: línea de base
+### Sesión 6 — 13/12/2026: primera corrida de pruebas
 
-- ebprospectsuy-netizen corrió las 12 consultas públicas y los 3 casos propios contra el workflow publicado (`python pruebas/correr_pruebas.py base`).
-- Coinciden con lo esperado 12 de 15. No coinciden: 007, 009, 011.
-- Segunda corrida con el mismo inbox: 0 pedidos nuevos. La consulta 013 agregada después: se procesó sola.
-- Detalle en `docs/pruebas.md` y respuestas completas en `pruebas/resultados/linea_de_base.json`.
-- Próximos pasos: agregar al prompt las dos reglas que faltan y repetir la corrida.
+- Enzo corrió la línea de base, la mejora y las comprobaciones técnicas con `pruebas/correr_pruebas.py`.
+- Línea de base: coinciden 12 de 15; no coinciden 007, 009 y 011.
+- Mejora: 42 puntos sin las reglas y 43 con ellas. Conservamos la mejora.
+- Después vimos que en n8n estaba publicada una versión anterior del workflow, no la de `workflow.json`. El prompt era el original, así que la comparación de la mejora vale. Las respuestas de esta corrida no quedaron guardadas: las pisó la segunda.
 
-### Sesión 7 — 13/12/2026: mejora del prompt
+### Sesión 7 — 13/12/2026: segunda corrida de pruebas
 
-- Se agregaron al prompt las dos reglas que faltaban y ebprospectsuy-netizen repitió las 15 consultas (`python pruebas/correr_pruebas.py mejora`).
-- Puntaje: 42 en la línea de base y 43 con la mejora.
-- Conservamos la mejora: sumó 43 puntos contra 42 de la línea de base.
-- Detalle en `docs/pruebas.md`.
+- Con el workflow correcto publicado, Enzo repitió las tres corridas. El prompt ya tenía las dos reglas.
+- Comprobaciones técnicas: coinciden 6 de 6 (consulta vacía, contrato incumplido, estado dañado, n8n inaccesible, recuperación y las 24 pruebas automáticas).
+- Primera pasada (`base`): coinciden 13 de 15; no coinciden 009 y 011.
+- Segunda pasada (`mejora`): 006 y 007 dieron error en el Webhook (HTTP 500). El script la comparó con la primera como si fuera la mejora y propuso descartarla, pero las dos pasadas usaron el mismo prompt.
+- Enzo subió los resultados y `workflow.json` con las dos reglas (commit `c95f3a6`).
 
-### Sesión 8 — 13/12/2026: comprobaciones técnicas
+### Sesión 8 — 14/12/2026: revisión de los resultados
 
-- ebprospectsuy-netizen corrió las comprobaciones técnicas (`python pruebas/correr_pruebas.py tecnicas`): consulta vacía, contrato incumplido, estado dañado, n8n inaccesible y recuperación, y las pruebas automáticas.
-- Coinciden con lo esperado 6 de 6. Detalle en `docs/pruebas.md`.
-
-### Sesión 9 — 13/12/2026: línea de base
-
-- ebprospectsuy-netizen corrió las 12 consultas públicas y los 3 casos propios contra el workflow publicado (`python pruebas/correr_pruebas.py base`).
-- Coinciden con lo esperado 13 de 15. No coinciden: 009, 011.
-- Segunda corrida con el mismo inbox: 0 pedidos nuevos. La consulta 013 agregada después: se procesó sola.
-- Detalle en `docs/pruebas.md` y respuestas completas en `pruebas/resultados/linea_de_base.json`.
-- Próximos pasos: agregar al prompt las dos reglas que faltan y repetir la corrida.
-
-### Sesión 10 — 13/12/2026: mejora del prompt
-
-- Se agregaron al prompt las dos reglas que faltaban y ebprospectsuy-netizen repitió las 15 consultas (`python pruebas/correr_pruebas.py mejora`).
-- Puntaje: 43 en la línea de base y 37 con la mejora.
-- Descartamos la mejora: sumó 37 puntos contra 43 de la línea de base. Volvimos al prompt anterior.
-- Detalle en `docs/pruebas.md`.
-
-### Sesión 11 — 13/12/2026: comprobaciones técnicas
-
-- ebprospectsuy-netizen corrió las comprobaciones técnicas (`python pruebas/correr_pruebas.py tecnicas`): consulta vacía, contrato incumplido, estado dañado, n8n inaccesible y recuperación, y las pruebas automáticas.
-- Coinciden con lo esperado 6 de 6. Detalle en `docs/pruebas.md`.
+- Felipe revisó con Claude los resultados de las sesiones 6 y 7.
+- Decisión: conservamos la mejora. La comparación válida es la de la sesión 6 (43 contra 42) y las dos reglas son parte de la política de la consigna. `workflow.json` ya las tiene.
+- En `docs/pruebas.md` aclaramos que la segunda corrida son dos pasadas con el mismo prompt, y las usamos para ver cuánto varían las respuestas.
+- Agregamos el diagnóstico de 009 y 011 en `docs/pruebas.md`.
+- No repetimos la comparación con el workflow final; queda como pendiente.
+- Uso de IA: Claude notó que `workflow.json` tenía las dos reglas aunque la segunda corrida decía descartarlas, y preguntó si la línea de base se había corrido con ellas puestas; lo confirmamos. También propuso cómo aclarar las tablas y el diagnóstico, y señaló que en la 009 Gemini afirma algo que no está ni en la consulta ni en la documentación. Felipe lo verificó leyendo las respuestas de la 009 y la 011 junto a la documentación.
 
 ## Contribuciones
 
 - **Marcos:** entorno (tarea 1), `processor.py` y su validación, servidor falso, pruebas automáticas, `preguntar.py` y la primera bitácora.
-- **Enzo:** credencial de Gemini, el workflow (primera versión y versión final con Webhook), el prompt, `recursos/ia_responsable.md` y la integración del PR #1.
-- **Felipe:** análisis y diseño, revisión del procesador y del workflow, casos de prueba con sus resultados esperados y organización de las pruebas.
+- **Enzo:** credencial de Gemini, el workflow (primera versión y versión final con Webhook), el prompt, `recursos/ia_responsable.md`, la integración del PR #1 y las corridas de pruebas.
+- **Felipe:** análisis y diseño, revisión del procesador y del workflow, casos de prueba con sus resultados esperados, organización de las pruebas y revisión de los resultados.
 - **Los tres:** README, presentación y demo.

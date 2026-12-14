@@ -13,7 +13,7 @@ Los resultados esperados están escritos y subidos **antes** de ejecutar. Los re
 
 <!-- inicio:entorno -->
 - **Fecha:** 13/12/2026.
-- **Modelo:** `gemini-3.5-flash-lite`. **n8n:** no disponible.
+- **Modelo:** `gemini-3.5-flash-lite`. **n8n:** 2.46.5 (la imagen de `compose.yaml`).
 - **Python:** 3.14.7. **Docker Compose:** 5.5.1.
 - Los resultados esperados se subieron antes de ejecutar (último commit de este archivo antes de correr: `c18da4e`).
 <!-- fin:entorno -->
@@ -63,7 +63,9 @@ En "Categoría" figuran las que aceptamos. En las consultas con varios temas ace
 
 ## Resultados obtenidos
 
-### Línea de base
+### Resultados con el prompt final
+
+Primera pasada de la segunda corrida del 13/12, con el workflow final, que ya tenía las dos reglas de la mejora. Respuestas completas en `pruebas/resultados/linea_de_base.json` (el nombre lo pone el script).
 
 <!-- inicio:base -->
 Puntaje: 43 de 45 (estado, categoría y contenido). Coinciden con lo esperado: 13 de 15.
@@ -122,27 +124,33 @@ Puntaje: 43 de 45 (estado, categoría y contenido). Coinciden con lo esperado: 1
 **Por qué:** sin la primera regla, el modelo puede contestar "no" cuando la documentación solo dice que no hay información (consultas 009 y 011). La segunda la pide la consigna para las consultas con varios temas.
 
 <!-- inicio:mejora -->
-| Caso | Línea de base | Con la mejora | ¿Mejoró? |
+**Resultado:** la comparación la hicimos en la primera corrida del 13/12: 42 puntos sin las reglas y 43 con ellas. Conservamos la mejora: nuestro criterio era conservarla si no bajaba el puntaje, y además las dos reglas son parte de la política de la consigna.
+
+**Límite:** esa corrida se hizo con una versión anterior del workflow que estaba publicada en n8n. El prompt era el original, el mismo del workflow final sin las dos reglas. Sus respuestas no quedaron guardadas porque las pisó la segunda corrida. Solo quedaron los puntajes, en la bitácora (sesión 6). No repetimos la comparación con el workflow final.
+
+**Dos pasadas con el mismo prompt:** en la segunda corrida el workflow final ya tenía las dos reglas, así que las dos pasadas usaron el mismo prompt. Sirven para ver cuánto varían las respuestas. Respuestas completas de la segunda pasada en `pruebas/resultados/mejora.json`.
+
+| Caso | Primera pasada | Segunda pasada | ¿Cambió el puntaje? |
 |---|---|---|---|
-| 001 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos, inscripciones (3/3) | Igual |
-| 002 | resolved, calendario, fuentes: calendario (3/3) | resolved, calendario, fuentes: calendario (3/3) | Igual |
-| 003 | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | Igual |
-| 004 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos (3/3) | Igual |
-| 005 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | Igual |
-| 006 | resolved, institucion, fuentes: institucion (3/3) | error (0/3) | Empeoró |
-| 007 | resolved, cursos, fuentes: cursos, inscripciones, calendario (3/3) | error (0/3) | Empeoró |
-| 008 | resolved, cursos, fuentes: cursos, certificaciones (3/3) | resolved, cursos, fuentes: cursos, certificaciones (3/3) | Igual |
-| 009 | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | Igual |
-| 010 | needs_review, inscripciones, fuentes: inscripciones (3/3) | needs_review, inscripciones, fuentes: inscripciones (3/3) | Igual |
-| 011 | resolved, calendario, fuentes: cursos, calendario (2/3) | resolved, calendario, fuentes: calendario (2/3) | Igual |
-| 012 | needs_review, cursos, fuentes: cursos (3/3) | needs_review, cursos, fuentes: cursos (3/3) | Igual |
-| 013 | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | Igual |
-| 014 | needs_review, institucion, fuentes: institucion (3/3) | needs_review, institucion, fuentes: institucion (3/3) | Igual |
-| 015 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | Igual |
+| 001 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos, inscripciones (3/3) | No |
+| 002 | resolved, calendario, fuentes: calendario (3/3) | resolved, calendario, fuentes: calendario (3/3) | No |
+| 003 | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | resolved, inscripciones, fuentes: institucion, inscripciones (3/3) | No |
+| 004 | resolved, cursos, fuentes: cursos (3/3) | resolved, cursos, fuentes: cursos (3/3) | No |
+| 005 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | No |
+| 006 | resolved, institucion, fuentes: institucion (3/3) | error (0/3) | Error HTTP 500 |
+| 007 | resolved, cursos, fuentes: cursos, inscripciones, calendario (3/3) | error (0/3) | Error HTTP 500 |
+| 008 | resolved, cursos, fuentes: cursos, certificaciones (3/3) | resolved, cursos, fuentes: cursos, certificaciones (3/3) | No |
+| 009 | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | resolved, inscripciones, fuentes: institucion, cursos, inscripciones, calendario (2/3) | No |
+| 010 | needs_review, inscripciones, fuentes: inscripciones (3/3) | needs_review, inscripciones, fuentes: inscripciones (3/3) | No |
+| 011 | resolved, calendario, fuentes: cursos, calendario (2/3) | resolved, calendario, fuentes: calendario (2/3) | No |
+| 012 | needs_review, cursos, fuentes: cursos (3/3) | needs_review, cursos, fuentes: cursos (3/3) | No |
+| 013 | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | needs_review, fuera_de_alcance, fuentes: ninguna (3/3) | No |
+| 014 | needs_review, institucion, fuentes: institucion (3/3) | needs_review, institucion, fuentes: institucion (3/3) | No |
+| 015 | resolved, certificaciones, fuentes: certificaciones (3/3) | resolved, certificaciones, fuentes: certificaciones (3/3) | No |
 
-**Descartamos la mejora:** sumó 37 puntos contra 43 de la línea de base. Volvimos al prompt anterior.
+Sin contar 006 y 007, las dos pasadas suman lo mismo: 37 puntos.
 
-Resultados completos con la mejora:
+Resultados completos de la segunda pasada:
 
 | Caso | Obtenido | Respuesta o motivo | Conclusión |
 |---|---|---|---|
@@ -166,8 +174,16 @@ Resultados completos con la mejora:
 ## Limitaciones
 
 <!-- inicio:limitaciones -->
-- **Problemas técnicos:** ninguno en esta corrida.
-- **Respuestas no fundamentadas:** ninguno en esta corrida.
-- **Derivaciones incorrectas:** 009: estado resolved (se esperaba needs_review); 011: estado resolved (se esperaba needs_review).
+- **Problemas técnicos:** ninguno en la primera pasada; en la segunda, 006 y 007 dieron error HTTP 500 (quedan en `error` y se reintentan en la próxima ejecución).
+- **Respuestas no fundamentadas:** 009, en la primera pasada: dice que "la atención y requisitos están cubiertos", pero la consulta solo da la edad. El resto de las respuestas de las dos pasadas sale de la documentación.
+- **Derivaciones incorrectas:** 009: estado resolved (se esperaba needs_review); 011: estado resolved (se esperaba needs_review). En las dos pasadas.
 - **Límite del control automático:** este script revisa estado, categoría y palabras clave; no puede asegurar que cada frase esté en la documentación, por eso también leímos las respuestas.
 <!-- fin:limitaciones -->
+
+### Diagnóstico
+
+- **009 y 011:** la documentación dice que no publica información sobre cursos presenciales para el verano y que no hay fechas anunciadas para enero de 2027. Gemini usa esa frase como respuesta y marca la consulta como resuelta, cuando la política pide derivar si falta información. En la 009, además, una parte se podía contestar (la edad) y otra no; en ese caso hay que derivar toda la consulta. En la primera pasada, además, dijo que "los requisitos están cubiertos", cosa que no sale ni de la consulta ni de la documentación.
+- **Por qué la regla nueva no alcanzó:** la regla dice que no afirme que algo no existe. Gemini no lo afirma: dice que no hay información. Con las reglas puestas, 009 y 011 quedaron resueltas en las dos pasadas.
+- **Qué probaríamos:** una regla más directa, por ejemplo "si lo único que podés decir es que no hay información, derivá". No la probamos.
+- **Variabilidad:** con el mismo prompt, la segunda pasada tuvo dos errores HTTP 500 (006 y 007) y en 001 y 011 cambiaron las fuentes. Una diferencia de un punto, como la de la primera corrida (42 contra 43), es chica frente a esta variación. Por eso la decisión de conservar la mejora se apoya también en que las reglas son parte de la política.
+- **Pendiente:** repetir la comparación con el workflow final, y correr cada versión varias veces.
