@@ -119,6 +119,12 @@
 - No repetimos la comparación con el workflow final; queda como pendiente.
 - Uso de IA: Claude notó que `workflow.json` tenía las dos reglas aunque la segunda corrida decía descartarlas, y preguntó si la línea de base se había corrido con ellas puestas; lo confirmamos. También propuso cómo aclarar las tablas y el diagnóstico, y señaló que en la 009 Gemini afirma algo que no está ni en la consulta ni en la documentación. Felipe lo verificó leyendo las respuestas de la 009 y la 011 junto a la documentación.
 
+### Sesión 9 — 14/12/2026: copia limpia y presentación
+
+- Felipe clonó el repositorio en una carpeta nueva y siguió el README desde cero: n8n, credencial, workflow, `config.json`, `processor.py` y las pruebas automáticas. Funcionó sin cambiar las instrucciones.
+- Agregamos las diapositivas en `presentacion/presentacion.pdf`, con el enlace en `presentacion/README.md`.
+- Uso de IA: Claude armó la lista de pasos de la copia limpia y las diapositivas, a partir de `docs/`. Felipe hizo la prueba y exportó las diapositivas a PDF.
+
 ## Contribuciones
 
 - **Marcos:** entorno (tarea 1), `processor.py` y su validación, servidor falso, pruebas automáticas, `preguntar.py` y la primera bitácora.

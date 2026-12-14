@@ -27,7 +27,7 @@ flowchart LR
 | Componente | Qué hace | Qué no hace |
 |---|---|---|
 | **Python** (`processor.py`) | Lee las consultas, las manda, revisa la respuesta, guarda el estado y registra los errores | No habla con Gemini ni lee la documentación |
-| **n8n** (`workflow.json`) | Recibe la consulta, lee la documentación, arma el prompt, llama a Gemini y devuelve el resultado | No guarda nada |
+| **n8n** (`workflow.json`) | Recibe la consulta, lee la documentación, arma el prompt, llama a Gemini y devuelve el resultado | No guarda el estado de las consultas; solo queda su historial de ejecuciones |
 | **Gemini** | Clasifica la consulta y decide si se responde o se deriva | No sabe qué consultas ya se procesaron ni ve los fallos técnicos |
 
 ## 3. Cómo aplicamos la política

@@ -64,13 +64,11 @@ python pruebas/correr_pruebas.py mejora
 python pruebas/correr_pruebas.py tecnicas
 ```
 
-- `base` corre las 12 consultas públicas y los 3 casos propios, repite la corrida para comprobar que no se reprocesan, y agrega la `consulta_013` aparte.
-- `mejora` se corre después de agregar al prompt las dos reglas que figuran en [docs/pruebas.md](docs/pruebas.md). Repite las consultas y compara con la línea de base.
+- `base` corre las 12 consultas públicas y los 3 casos propios, repite la corrida para comprobar que no se reprocesan, y agrega la `consulta_013` aparte. Es la línea de base: se corre **sin** las dos reglas de la mejora que figuran en [docs/pruebas.md](docs/pruebas.md). Como `workflow.json` ya las trae, antes hay que borrarlas del prompt (nodo Consultar a Gemini) y publicar.
+- `mejora` se corre después de volver a poner esas dos reglas y publicar. Repite las consultas y compara con la línea de base.
 - `tecnicas` prueba la consulta vacía, una respuesta fuera de contrato (con el servidor falso `pruebas/mock_webhook.py`), un archivo de estado dañado, n8n inaccesible y la recuperación, y corre las pruebas automáticas.
 
-Si la mejora se conserva, exportar el workflow desde n8n (Download) y reemplazar `workflow.json`. Si se descarta, quitar las dos reglas del prompt y volver a publicar.
-
-Cada corrida usa su propio archivo de estado en `data/`, así no se pisa nada. Los resultados se anotan solos en [docs/pruebas.md](docs/pruebas.md) y en la bitácora.
+Cada corrida usa su propio archivo de estado en `data/`, así no se pisa nada. Los resultados se anotan solos en [docs/pruebas.md](docs/pruebas.md), reemplazando los anteriores, y en la bitácora.
 
 Las pruebas automáticas también se pueden correr solas, sin n8n: `python -m unittest discover -s pruebas -v`.
 

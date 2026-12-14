@@ -2,6 +2,8 @@
 
 8 minutos de presentación y 2 de preguntas. Hablan los tres.
 
+Diapositivas: [presentacion.pdf](presentacion.pdf)
+
 ## Guion
 
 | Tiempo | Quién | Qué se muestra |

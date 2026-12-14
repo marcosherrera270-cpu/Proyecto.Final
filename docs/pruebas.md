@@ -5,10 +5,11 @@ Los resultados esperados están escritos y subidos **antes** de ejecutar. Los re
 ## Entorno y procedimiento
 
 - **Cómo repetir:** con n8n prendido y el workflow publicado, desde la carpeta del proyecto:
-  1. `python pruebas/correr_pruebas.py base`: línea de base e integración.
-  2. Agregar las dos reglas al prompt en n8n y publicar.
-  3. `python pruebas/correr_pruebas.py mejora`: repite las consultas y compara.
-  4. `python pruebas/correr_pruebas.py tecnicas`: comprobaciones técnicas y pruebas automáticas.
+  1. Borrar del prompt en n8n las dos reglas de la mejora (`workflow.json` ya las trae) y publicar.
+  2. `python pruebas/correr_pruebas.py base`: línea de base e integración.
+  3. Volver a poner las dos reglas y publicar.
+  4. `python pruebas/correr_pruebas.py mejora`: repite las consultas y compara.
+  5. `python pruebas/correr_pruebas.py tecnicas`: comprobaciones técnicas y pruebas automáticas.
 - **Copia de datos:** cada corrida usa su propio archivo de estado (`data/state_base.json`, `data/state_mejora.json` y `data/state_prueba.json`) y una copia temporal del inbox, así ninguna prueba pisa a otra. No se registran claves.
 
 <!-- inicio:entorno -->
